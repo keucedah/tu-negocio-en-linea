@@ -1019,7 +1019,8 @@ create policy "admin panel pagos mototaxi" on public.pagos_mototaxi
 
 -- Mototaxistas que ve una tienda: los de su municipio (principal o extra), sin la identidad.
 -- Los vencidos llegan con suspendido = true (salen al final, en gris, sin poder elegirse).
-create or replace function public.mototaxis_de_tienda(t bigint)
+drop function if exists public.mototaxis_de_tienda(bigint);
+create function public.mototaxis_de_tienda(t bigint)
 returns table (
   id bigint, codigo text, nombre text, codigo_pais text, celular text, direccion text,
   numero_mototaxi text, foto_url text, foto_moto_url text, suspendido boolean
