@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const urls: MetadataRoute.Sitemap = plataforma
     ? [
         { url: SITIO + "/", changeFrequency: "weekly", priority: 1 },
+        { url: SITIO + "/tiendas", changeFrequency: "daily", priority: 0.9 },
         { url: SITIO + "/privacidad", changeFrequency: "yearly", priority: 0.2 },
         { url: SITIO + "/terminos", changeFrequency: "yearly", priority: 0.2 },
       ]

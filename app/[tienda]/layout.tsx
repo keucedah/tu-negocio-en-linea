@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/tienda/CartProvider";
 import Header from "@/components/tienda/Header";
+import BarraLista from "@/components/tienda/BarraLista";
 import CartDrawer from "@/components/tienda/CartDrawer";
 import WhatsAppFlotante from "@/components/tienda/WhatsAppFlotante";
 import { BaseTienda } from "@/components/tienda/BaseTienda";
@@ -57,6 +58,7 @@ export default async function LayoutTienda({ params, children }: Props & { child
     <div className="flex min-h-screen flex-col" style={variablesTema(tienda.colorPrincipal, tienda.colorEncabezado)}>
       <BaseTienda base={base}>
         <CartProvider clave={tienda.slug} palabra={tienda.palabraMedida}>
+          <BarraLista />
           <Header tienda={tienda} />
           <main className="flex-1">{children}</main>
           <footer className="border-t bg-white py-6 text-center text-xs text-gray-500">
