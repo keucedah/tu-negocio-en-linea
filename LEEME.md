@@ -10,29 +10,33 @@ Los pasos completos están en la guía `guia-plataforma.pdf`.
 
 ## Novedades de la 3.1: "Ver tiendas" en el sitio oficial
 
-**No hay SQL nuevo.** Solo sube el código (GitHub → Vercel). Necesita que ya esté ejecutado el de la 3.0.
+**Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.1.sql`** (necesita el de la 3.0).
+Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel).
 
 - **Página nueva `/tiendas`** (www.tunegocioenlineahn.com/tiendas), con el mismo estilo de la App para todos:
-  buscador de productos, departamento y municipio, categorías (los tipos de negocio con cuántas tiendas hay)
-  y cada tienda en su tarjetita con sus colores, logo, tipo, municipio y cuántos productos tiene.
-- **Buscador:** busca el producto en todas las tiendas del lugar y del tipo elegidos y muestra los más baratos
-  primero (máximo 60 por búsqueda). Cada resultado abre ese producto dentro de su tienda. También filtra las
-  tiendas por su nombre o su tipo.
-- **Al tocar una tienda** se abre la tienda tal como está hoy (por ejemplo `/inversiones-avelar`), con todo
-  lo que ofrece. Arriba sale una franja con **"Regresar a la lista de tiendas"**. La franja no sale en el
-  dominio propio de una tienda ni en su panel.
+  buscador, departamento y municipio, categorías (los tipos de negocio con cuántas tiendas hay) y cada tienda
+  en su tarjetita con sus colores, logo, tipo, municipio y cuántos productos tiene.
+- **Salen todas las tiendas activas** que tienes creadas, tengan los productos que tengan. Se leen de 1000 en
+  1000, así no se corta la lista. Las **suspendidas no salen**: desaparecen en máximo 5 minutos, o al momento
+  si guardas cualquier cambio en el panel.
+- **Se filtra al momento:** mientras escribes, las tiendas se filtran por nombre, tipo o municipio, y un
+  instante después salen los productos con esa palabra (los más baratos primero, máximo 60). Al elegir
+  departamento, municipio o categoría la lista cambia sola, sin botón ni recargar la página.
+- **Al tocar una tienda** se abre la tienda tal como está hoy (por ejemplo `/inversiones-avelar`), con una
+  franja arriba: **"Regresar a la lista de tiendas"**. No sale en el dominio propio de una tienda ni en su panel.
 - **"Ver tiendas"** en el menú del sitio oficial, como botón en el celular y en la portada. En `/tiendas` hay
   **"Regresar al sitio oficial"** arriba y abajo.
-- **Qué tiendas salen:** solo las activas con **10 productos o más** (se cambia en `lib/directorio.ts`,
-  `MINIMO_PRODUCTOS`). Una tienda suspendida desaparece de la lista en máximo 5 minutos, o al momento si
-  guardas cualquier cambio en el panel.
+- **Encender o apagar:** Panel → **Ajustes** → sección *Ver tiendas* → casilla *Mostrar “Ver tiendas” en el sitio
+  oficial* → Guardar. Apagado, desaparecen el botón, la página `/tiendas` y la franja dentro de las tiendas.
 - **Privacidad:** la lista muestra solo nombre, logo, colores, tipo, municipio y cantidad de productos. El
   WhatsApp sigue saliendo solo dentro de cada tienda. Nunca salen planes, pagos, dueños ni mototaxistas.
-- `/tiendas` está en el sitemap para Google. Las búsquedas y filtros no se guardan en Google.
+- `/tiendas` está en el sitemap para Google (si está encendido). Las búsquedas y filtros no se guardan en Google.
 - "tiendas" queda reservada: ninguna tienda nueva puede usar esa dirección.
-- Archivos: nuevos `app/tiendas/page.tsx`, `components/directorio/FiltrosLista.tsx`,
-  `components/tienda/BarraLista.tsx`, `lib/directorio.ts`, `lib/enlaceLista.ts`; cambian `app/page.tsx`,
-  `app/[tienda]/layout.tsx`, `app/sitemap.ts`, `middleware.ts`, `lib/slug.ts`.
+- Archivos: nuevos `supabase/actualizacion-3.1.sql` (también al final de `vitrina.sql`), `app/tiendas/page.tsx`,
+  `app/api/tiendas/route.ts`, `components/directorio/ListaTiendas.tsx`, `components/tienda/BarraLista.tsx`,
+  `lib/directorio.ts`, `lib/directorioComun.ts`; cambian `app/page.tsx`, `app/[tienda]/layout.tsx`,
+  `app/admin/ajustes/page.tsx`, `app/admin/acciones.ts`, `app/sitemap.ts`, `lib/panel/datos.ts`,
+  `lib/panel/types.ts`, `lib/panel/demo.ts`, `middleware.ts`, `lib/slug.ts`.
 
 ## Novedades de la 3.0: base de datos lista para la App para todos
 
