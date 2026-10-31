@@ -2,6 +2,7 @@ import Link from "next/link";
 import MenuAdmin from "@/components/panel/MenuAdmin";
 import { Simbolo } from "@/components/Marca";
 import { cerrarSesion } from "@/app/entrar/acciones";
+import CierreInactividad from "@/components/CierreInactividad";
 import { obtenerAdminPanel } from "@/lib/supabase/server";
 import { obtenerAjustes, obtenerSolicitudes } from "@/lib/panel/datos";
 import { supabaseConfigurado } from "@/lib/config";
@@ -59,6 +60,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         </p>
       )}
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <CierreInactividad accion={cerrarSesion} />
     </div>
   );
 }

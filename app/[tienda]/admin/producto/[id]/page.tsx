@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import FormularioProducto from "@/components/tienda/admin/FormularioProducto";
 import { actualizarProducto } from "@/app/acciones-tienda";
+import { cerrarSesion } from "@/app/acciones-entrar-tienda";
+import CierreInactividad from "@/components/CierreInactividad";
 import { obtenerAdminTienda } from "@/lib/supabase/server";
 import { aTienda, obtenerBase, obtenerCategorias, obtenerFilaTienda, obtenerMedidasUsadas, obtenerProducto } from "@/lib/tienda/datos";
 import { supabaseConfigurado } from "@/lib/config";
@@ -30,6 +32,7 @@ export default async function EditarProducto({ params }: { params: Promise<{ tie
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
+      <CierreInactividad accion={cerrarSesion} />
       <Link href={`${base}/admin`} className="text-sm text-gray-500 hover:text-marca-600">← Volver al panel</Link>
       <section className="mt-3 rounded-2xl border bg-white p-5 shadow-sm">
         <h1 className="mb-4 text-xl font-bold">Editar producto</h1>

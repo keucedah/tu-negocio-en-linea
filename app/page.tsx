@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FormularioDemo from "@/components/panel/FormularioDemo";
+import SolicitarPlan from "@/components/panel/SolicitarPlan";
 import Celular from "@/components/panel/Celular";
 import CelularAnimado from "@/components/panel/CelularAnimado";
 import Revelar from "@/components/Revelar";
@@ -59,6 +60,14 @@ export default async function Inicio() {
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hola, quiero información sobre la tienda en línea para mi negocio.")}`
     : "#contacto";
   const visibles = planes.filter((p) => p.visible);
+  // Datos para la ventana "Contratar" (2.9)
+  const contratar = {
+    planes: visibles.map(({ id, nombre, precio_mensual, limite_productos }) => ({ id, nombre, precio_mensual, limite_productos })),
+    rubros: rubros.map((t) => t.nombre),
+    whatsapp,
+    precioInstalacion: ajustes.precio_instalacion,
+    precioDominio: ajustes.precio_dominio,
+  };
   // Con tres planes o más se resalta el del medio como recomendado
   const recomendado = visibles.length >= 3 ? visibles[Math.floor((visibles.length - 1) / 2)].id : null;
 
@@ -235,6 +244,9 @@ export default async function Inicio() {
                             <li className="flex items-start gap-2"><IcoCheck className="mt-0.5 h-5 w-5 shrink-0" />Sin publicidad de otras tiendas</li>
                           )}
                         </ul>
+                        <div className="mt-5">
+                          <SolicitarPlan {...contratar} planInicial={p.id} />
+                        </div>
                       </div>
                     </div>
                   );

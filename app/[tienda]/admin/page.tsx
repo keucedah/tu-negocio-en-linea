@@ -19,6 +19,7 @@ import {
   moverDestacado,
 } from "@/app/acciones-tienda";
 import { cerrarSesion } from "@/app/acciones-entrar-tienda";
+import CierreInactividad from "@/components/CierreInactividad";
 import { obtenerAdminTienda } from "@/lib/supabase/server";
 import { POR_PAGINA_PANEL, aTienda, obtenerBase, obtenerFilaTienda, obtenerMedidasUsadas, obtenerPanelProductos } from "@/lib/tienda/datos";
 import { supabaseConfigurado } from "@/lib/config";
@@ -102,6 +103,7 @@ export default async function Admin({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
+      <CierreInactividad accion={cerrarSesion} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Panel de tu tienda</h1>
