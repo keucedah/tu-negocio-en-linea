@@ -8,6 +8,30 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.0: base de datos lista para la App para todos
+
+**Antes, ejecuta en Supabase > SQL Editor del proyecto tu-negocio-en-linea (no en "ferreteria") el archivo
+`supabase/actualizacion-3.0.sql`.** Se puede ejecutar más de una vez sin dañar nada. El código del sitio no
+cambia: solo sube el archivo SQL. El sitio, las Apps de tiendas y la App del mototaxista siguen igual.
+
+- **Fecha del último cambio** (`actualizado_en`) en tiendas, categorías, productos, mototaxistas, anuncios y
+  publicidad. Se pone sola cada vez que algo cambia, desde tu panel o desde el panel de cada tienda. Los
+  contadores (veces que eligen a un mototaxista, vistas y clics de la publicidad) no la mueven.
+- **Registro de lo borrado** (tabla `app_borrados`): cada producto, categoría, tienda, mototaxista, anuncio o
+  publicidad que se borra queda anotado 90 días, para que la App lo quite del celular. Nadie lo puede leer
+  directo; solo sale por la función de la App.
+- **Si una tienda suspendida vuelve a activarse**, sus productos y categorías cuentan como cambiados y la App
+  los vuelve a bajar.
+- **`app_datos(desde)`**: en una sola llamada entrega tipos de negocio, departamentos, municipios, tiendas
+  activas, categorías, mototaxistas visibles, anuncios vigentes, publicidad vigente y lo borrado. Sin `desde`
+  entrega todo; con la hora de la última vez, solo lo que cambió. Siempre manda la lista completa de tiendas
+  activas y mototaxistas visibles, así la App quita los suspendidos.
+- **`app_productos(desde, despues_de, limite)`**: los productos de las tiendas activas en páginas de hasta
+  5,000, para que la descarga no se corte aunque haya decenas de miles de productos.
+- De los mototaxistas entrega lo mismo que ya ve la App de tiendas: nunca la identidad, el enlace personal,
+  los pagos ni las notas.
+- Archivos: nuevo `supabase/actualizacion-3.0.sql`; `supabase/vitrina.sql` lo trae al final para proyectos nuevos.
+
 ## Novedades de la 2.9: botón "Contratar" en cada plan
 
 No necesita SQL. Solo sube los archivos. Las Apps Android no cambian.
