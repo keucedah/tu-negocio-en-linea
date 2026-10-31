@@ -8,6 +8,33 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 2.9: botón "Contratar" en cada plan
+
+No necesita SQL. Solo sube los archivos. Las Apps Android no cambian.
+
+- Cada plan de la página principal tiene un botón verde **Contratar**. Abre una ventana donde el interesado escribe
+  su nombre, celular, nombre y tipo de negocio y dirección; elige el plan (ya viene marcado el que tocó), si quiere
+  la **App Android con su marca y logo**, si quiere **dominio propio** y cómo prefiere pagar
+  (transferencia, depósito o efectivo). Abajo ve el total: instalación y mensualidad.
+- Al tocar **Solicitar por WhatsApp** se abre tu WhatsApp con todo escrito, y la solicitud también queda guardada en
+  **Admin › Solicitudes** por si la persona no llega a enviar el mensaje.
+- Tu número de cuenta no aparece en la página: le mandas los datos para pagar por WhatsApp.
+- Archivo nuevo: `components/panel/SolicitarPlan.tsx`. Cambia: `app/page.tsx`.
+
+## Novedades de la 2.8: cierre de sesión por inactividad
+
+No necesita SQL. Solo sube los archivos. Las Apps Android no cambian: siguen abiertas hasta que el usuario toque "Cerrar sesión".
+
+- **Panel de la plataforma** (`/admin`) y **panel de cada tienda** (`/tienda/admin` y la página para editar un producto):
+  si pasan **30 minutos** sin clics, teclas, scroll ni toques, sale el aviso **"Tiempo de espera agotado"** con una
+  cuenta regresiva de **3 minutos** y dos botones: **Continuar sesión** y **Cerrar sesión**.
+- Si no toca nada, la sesión se cierra sola al llegar a 0:00 y vuelve a la página principal (o a la tienda).
+- Con el aviso abierto solo cuentan sus botones: un clic fuera no lo quita.
+- Varias pestañas abiertas cuentan como una sola: lo que haga en una mantiene viva la sesión en todas, y al
+  cerrar en una se cierran todas. Si la computadora se suspende más de 33 minutos, al volver la sesión se cierra.
+- Para cambiar los tiempos: `MINUTOS_SIN_USO` y `MINUTOS_AVISO` en `components/CierreInactividad.tsx`.
+- La tienda pública (lo que ven los compradores) no cambia: no tiene sesión.
+
 ## Novedades de la 2.7: tallas o medidas según el tipo de negocio
 
 **Antes de subir esta versión, ejecuta en Supabase > SQL Editor del proyecto tu-negocio-en-linea (no en "ferreteria")
