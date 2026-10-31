@@ -8,6 +8,32 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.1: "Ver tiendas" en el sitio oficial
+
+**No hay SQL nuevo.** Solo sube el código (GitHub → Vercel). Necesita que ya esté ejecutado el de la 3.0.
+
+- **Página nueva `/tiendas`** (www.tunegocioenlineahn.com/tiendas), con el mismo estilo de la App para todos:
+  buscador de productos, departamento y municipio, categorías (los tipos de negocio con cuántas tiendas hay)
+  y cada tienda en su tarjetita con sus colores, logo, tipo, municipio y cuántos productos tiene.
+- **Buscador:** busca el producto en todas las tiendas del lugar y del tipo elegidos y muestra los más baratos
+  primero (máximo 60 por búsqueda). Cada resultado abre ese producto dentro de su tienda. También filtra las
+  tiendas por su nombre o su tipo.
+- **Al tocar una tienda** se abre la tienda tal como está hoy (por ejemplo `/inversiones-avelar`), con todo
+  lo que ofrece. Arriba sale una franja con **"Regresar a la lista de tiendas"**. La franja no sale en el
+  dominio propio de una tienda ni en su panel.
+- **"Ver tiendas"** en el menú del sitio oficial, como botón en el celular y en la portada. En `/tiendas` hay
+  **"Regresar al sitio oficial"** arriba y abajo.
+- **Qué tiendas salen:** solo las activas con **10 productos o más** (se cambia en `lib/directorio.ts`,
+  `MINIMO_PRODUCTOS`). Una tienda suspendida desaparece de la lista en máximo 5 minutos, o al momento si
+  guardas cualquier cambio en el panel.
+- **Privacidad:** la lista muestra solo nombre, logo, colores, tipo, municipio y cantidad de productos. El
+  WhatsApp sigue saliendo solo dentro de cada tienda. Nunca salen planes, pagos, dueños ni mototaxistas.
+- `/tiendas` está en el sitemap para Google. Las búsquedas y filtros no se guardan en Google.
+- "tiendas" queda reservada: ninguna tienda nueva puede usar esa dirección.
+- Archivos: nuevos `app/tiendas/page.tsx`, `components/directorio/FiltrosLista.tsx`,
+  `components/tienda/BarraLista.tsx`, `lib/directorio.ts`, `lib/enlaceLista.ts`; cambian `app/page.tsx`,
+  `app/[tienda]/layout.tsx`, `app/sitemap.ts`, `middleware.ts`, `lib/slug.ts`.
+
 ## Novedades de la 3.0: base de datos lista para la App para todos
 
 **Antes, ejecuta en Supabase > SQL Editor del proyecto tu-negocio-en-linea (no en "ferreteria") el archivo
