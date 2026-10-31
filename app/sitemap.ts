@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { supabaseConfigurado } from "@/lib/config";
 import { crearClientePublico } from "@/lib/supabase/publico";
 import { HOST_SITIO, SITIO, urlTienda } from "@/lib/seo";
+import { tiendasVisibles } from "@/lib/directorio";
 
 // sitemap.xml automático: la página principal, cada tienda activa y sus productos.
 // Se arma al momento, así una tienda o un producto nuevo aparece sin tocar nada.
@@ -20,11 +21,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const urls: MetadataRoute.Sitemap = plataforma
     ? [
         { url: SITIO + "/", changeFrequency: "weekly", priority: 1 },
-        { url: SITIO + "/tiendas", changeFrequency: "daily", priority: 0.9 },
         { url: SITIO + "/privacidad", changeFrequency: "yearly", priority: 0.2 },
         { url: SITIO + "/terminos", changeFrequency: "yearly", priority: 0.2 },
       ]
     : [];
+  if (plataforma && (await tiendasVisibles())) urls.push({ url: SITIO + "/tiendas", changeFrequency: "daily", priority: 0.9 });
   if (!supabaseConfigurado) return urls;
 
   const supabase = crearClientePublico();

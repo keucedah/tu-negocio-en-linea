@@ -59,6 +59,19 @@ export default async function Ajustes() {
             </label>
           </div>
 
+          <h2 className="border-t pt-4 text-lg font-bold">Ver tiendas</h2>
+          <label className="flex items-start gap-3 rounded-lg bg-gray-50 p-3">
+            <input type="checkbox" name="mostrar_tiendas" defaultChecked={a.mostrar_tiendas !== false} className="mt-1 h-5 w-5 shrink-0" />
+            <span className="text-sm">
+              <b>Mostrar “Ver tiendas” en el sitio oficial</b>
+              <span className="block text-gray-600">
+                Encendido: sale el botón en tu página y la lista de todas las tiendas activas en{" "}
+                <a href="/tiendas" target="_blank" className="underline">/tiendas</a>, con “Regresar a la lista de tiendas” dentro de cada tienda.
+                Apagado: el botón, la lista y esa franja desaparecen; las tiendas siguen funcionando igual.
+              </span>
+            </span>
+          </label>
+
           <h2 className="border-t pt-4 text-lg font-bold">Cobros</h2>
           <label className="block sm:w-1/2">
             <span className="etiqueta">Avisar “por vencer” cuántos días antes</span>

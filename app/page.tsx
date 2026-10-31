@@ -60,6 +60,8 @@ export default async function Inicio() {
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hola, quiero información sobre la tienda en línea para mi negocio.")}`
     : "#contacto";
   const visibles = planes.filter((p) => p.visible);
+  // "Ver tiendas" (3.1): se enciende o apaga en Ajustes del panel
+  const verTiendas = ajustes.mostrar_tiendas !== false;
   // Datos para la ventana "Contratar" (2.9)
   const contratar = {
     planes: visibles.map(({ id, nombre, precio_mensual, limite_productos }) => ({ id, nombre, precio_mensual, limite_productos })),
@@ -93,16 +95,18 @@ export default async function Inicio() {
             <Marca nombre={ajustes.nombre_negocio} eslogan={ajustes.eslogan} claro />
           </a>
           <nav className="hidden items-center gap-6 text-sm font-medium text-gray-200 md:flex">
-            <Link href="/tiendas" className="hover:text-white">Ver tiendas</Link>
+            {verTiendas && <Link href="/tiendas" className="hover:text-white">Ver tiendas</Link>}
             <a href="#funciones" className="hover:text-white">Funciones</a>
             <a href="#planes" className="hover:text-white">Planes</a>
             <a href="#contacto" className="hover:text-white">Contacto</a>
           </nav>
           <div className="flex shrink-0 items-center gap-2">
             {/* En el celular el menú no se ve: "Ver tiendas" queda como botón */}
-            <Link href="/tiendas" className="boton bg-marca-500 text-white hover:bg-marca-600 md:hidden">
-              Ver tiendas
-            </Link>
+            {verTiendas && (
+              <Link href="/tiendas" className="boton bg-marca-500 text-white hover:bg-marca-600 md:hidden">
+                Ver tiendas
+              </Link>
+            )}
             <a href={enlaceDemo} target="_blank" rel="noopener noreferrer" className="boton-whatsapp">
               <IcoWhatsApp className="h-5 w-5" />
               <span className="hidden sm:inline">Escríbenos</span>
@@ -132,9 +136,11 @@ export default async function Inicio() {
               <a href="#planes" className="boton border border-white/30 px-5 py-3 text-base text-white hover:bg-white/10">
                 Ver planes y precios
               </a>
-              <Link href="/tiendas" className="boton bg-marca-500 px-5 py-3 text-base text-white hover:bg-marca-600">
-                <IcoBolsa className="h-5 w-5" /> Ver tiendas
-              </Link>
+              {verTiendas && (
+                <Link href="/tiendas" className="boton bg-marca-500 px-5 py-3 text-base text-white hover:bg-marca-600">
+                  <IcoBolsa className="h-5 w-5" /> Ver tiendas
+                </Link>
+              )}
             </div>
             {rubros.length > 0 && (
               <div className="mt-6">

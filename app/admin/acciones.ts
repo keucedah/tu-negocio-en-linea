@@ -473,7 +473,9 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
     const nuevos25: Record<string, number> = {};
     if (cuotaMoto !== null) nuevos25.cuota_mototaxi = cuotaMoto;
     if (cargaExtra !== null) nuevos25.precio_carga_extra = cargaExtra;
-    const guardar = (extra: Record<string, number>) => supabase
+    // 3.1: "Ver tiendas" en el sitio oficial (la casilla solo manda valor cuando está marcada)
+    const nuevos31 = { ...nuevos25, mostrar_tiendas: f.get("mostrar_tiendas") === "on" };
+    const guardar = (extra: Record<string, number | boolean>) => supabase
       .from("ajustes_negocio")
       .update({
         ...extra,
@@ -492,7 +494,8 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
         actualizado_en: new Date().toISOString(),
       })
       .eq("id", 1);
-    let { error } = await guardar(nuevos25);
+    let { error } = await guardar(nuevos31);
+    if (faltaColumna(error)) ({ error } = await guardar(nuevos25));
     if (faltaColumna(error)) ({ error } = await guardar({}));
     if (error) return { ok: false, mensaje: "No se pudo guardar: " + error.message };
     revalidatePath("/", "layout");

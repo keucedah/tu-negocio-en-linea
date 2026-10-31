@@ -10,6 +10,7 @@ import { obtenerBase, obtenerTiendaPublica as obtenerTienda } from "@/lib/tienda
 import { variablesTema } from "@/lib/tema";
 import { resumen, SITIO, urlTienda } from "@/lib/seo";
 import { obtenerMototaxis } from "@/lib/mototaxis";
+import { tiendasVisibles } from "@/lib/directorio";
 
 type Props = { params: Promise<{ tienda: string }> };
 
@@ -48,8 +49,9 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
 export default async function LayoutTienda({ params, children }: Props & { children: React.ReactNode }) {
   const tienda = await obtenerTienda((await params).tienda);
   if (!tienda) notFound();
-  const [base, mototaxis] = await Promise.all([
+  const [base, verTiendas, mototaxis] = await Promise.all([
     obtenerBase(),
+    tiendasVisibles(),
     // "Enviar con mototaxi": solo si la tienda lo ofrece y tiene municipio
     tienda.activa && tienda.ofreceMototaxi && tienda.municipioId ? obtenerMototaxis(tienda.id) : Promise.resolve([]),
   ]);
@@ -58,7 +60,7 @@ export default async function LayoutTienda({ params, children }: Props & { child
     <div className="flex min-h-screen flex-col" style={variablesTema(tienda.colorPrincipal, tienda.colorEncabezado)}>
       <BaseTienda base={base}>
         <CartProvider clave={tienda.slug} palabra={tienda.palabraMedida}>
-          <BarraLista />
+          {verTiendas && <BarraLista />}
           <Header tienda={tienda} />
           <main className="flex-1">{children}</main>
           <footer className="border-t bg-white py-6 text-center text-xs text-gray-500">
