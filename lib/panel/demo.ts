@@ -22,6 +22,7 @@ export const ajustesDemo: Ajustes = {
   dias_aviso: 5,
   cuota_mototaxi: 50,
   precio_carga_extra: 150,
+  mostrar_tiendas: true,
   plantilla_cobro:
     "Hola {contacto}, le saluda {mi_negocio}.\nLe recordamos que el pago mensual de su tienda en línea ({negocio}) por *{monto}* ({plan}) vence el *{fecha}*.\nPuede pagar por transferencia o en efectivo. Al pagar, envíenos el comprobante por aquí. ¡Gracias por su preferencia!",
   plantilla_vencido:

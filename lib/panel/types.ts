@@ -31,6 +31,8 @@ export type Ajustes = {
   cuota_mototaxi: number;
   /** Precio por cada 50 productos adicionales que se cargan en la instalación (2.5). */
   precio_carga_extra: number;
+  /** Botón "Ver tiendas" y página /tiendas en el sitio oficial (3.1). */
+  mostrar_tiendas?: boolean;
 };
 
 export type EstadoCliente = "prueba" | "activo" | "suspendido" | "cancelado";
