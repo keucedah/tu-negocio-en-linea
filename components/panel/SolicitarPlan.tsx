@@ -13,6 +13,8 @@ type Props = {
   whatsapp: string;
   precioInstalacion: number;
   precioDominio: number;
+  /** App Android propia con la marca de la tienda: pago único aparte (3.2). */
+  precioApp: number;
   /** Plan marcado al abrir (el de la tarjeta donde se tocó el botón). */
   planInicial?: number;
   texto?: string;
@@ -24,7 +26,7 @@ const PAGOS = ["Transferencia", "Depósito en agencia", "Efectivo"] as const;
 const lps = (n: number) => "L " + n.toLocaleString("es-HN", { maximumFractionDigits: 2 });
 
 /** Botón "Contratar" que abre una ventana con los datos del cliente y envía la solicitud por WhatsApp (2.9). */
-export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalacion, precioDominio, planInicial, texto = "Contratar", className }: Props) {
+export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalacion, precioDominio, precioApp, planInicial, texto = "Contratar", className }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
@@ -64,7 +66,7 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
     "",
     `Plan: ${plan?.nombre ?? ""} (${lps(plan?.precio_mensual ?? 0)}/mes)`,
     `Dominio propio: ${d.dominio ? `Sí (${lps(precioDominio)}/mes)` : "No"}`,
-    `App Android con mi marca y logo: ${d.app ? "Sí, la quiero" : "No por ahora"}`,
+    `App Android con mi marca y logo: ${d.app ? `Sí, la quiero (${lps(precioApp)}, pago único)` : "No por ahora"}`,
     `Forma de pago: ${d.pago}`,
     ...(d.nota.trim() ? ["", `Comentario: ${d.nota.trim()}`] : []),
   ].join("\n");
@@ -171,8 +173,8 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 hover:bg-gray-50">
                     <input type="checkbox" className="mt-1 h-5 w-5 accent-[#25D366]" checked={d.app} onChange={(e) => cambiar({ app: e.target.checked })} />
                     <span>
-                      <span className="block font-semibold">Quiero la App Android con mi marca y logo</span>
-                      <span className="block text-xs text-gray-500">Te confirmamos el precio por WhatsApp.</span>
+                      <span className="block font-semibold">Quiero la App Android con mi marca y logo <span className="font-normal text-gray-500">(+{lps(precioApp)} pago único)</span></span>
+                      <span className="block text-xs text-gray-500">Costo adicional. Con cualquier plan tu tienda ya sale en la tienda oficial y en nuestra App.</span>
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 hover:bg-gray-50">
@@ -205,7 +207,7 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                 <div className="rounded-xl bg-gray-50 p-3 text-sm">
                   <div className="flex justify-between"><span>Instalación (pago único)</span><b>{lps(precioInstalacion)}</b></div>
                   <div className="flex justify-between"><span>Mensualidad{d.dominio ? " + dominio" : ""}</span><b>{lps(mensual)}/mes</b></div>
-                  {d.app && <div className="flex justify-between text-gray-600"><span>App Android con tu marca</span><span>Precio por confirmar</span></div>}
+                  {d.app && <div className="flex justify-between"><span>App Android con tu marca (pago único)</span><b>{lps(precioApp)}</b></div>}
                 </div>
 
                 {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
