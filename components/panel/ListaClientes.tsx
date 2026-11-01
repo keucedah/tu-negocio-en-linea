@@ -91,7 +91,7 @@ export default function ListaClientes({ filas, filtroInicial = "todos" }: { fila
                   </div>
                 </div>
                 <div className="text-sm sm:text-right">
-                  <p className="text-xl font-black">{c.cuota}<span className="text-xs font-normal text-gray-500">/mes</span></p>
+                  <p className="text-xl font-black">{c.cuota.split("/")[0]}<span className="text-xs font-normal text-gray-500">/{c.cuota.split("/")[1] ?? "mes"}</span></p>
                   <p className="text-gray-500">Próximo pago: {c.proximo}</p>
                   <p className="text-gray-500">Límite: {c.limite} productos</p>
                 </div>

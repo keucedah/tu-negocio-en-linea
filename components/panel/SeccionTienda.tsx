@@ -97,7 +97,7 @@ export default async function SeccionTienda({ cliente, ajustes }: { cliente: Cli
                 <span className="mt-1 block text-xs text-gray-500">Agrégalo también en Vercel &gt; Settings &gt; Domains de la plataforma.</span>
               </>
             ) : (
-              <span className="text-gray-600">No tiene. Escribe el dominio y marca “Incluye dominio web” en sus datos.</span>
+              <span className="text-gray-600">No tiene. Escribe el dominio y marca “Dominio propio .com” en sus datos.</span>
             )}
           </dd>
         </div>

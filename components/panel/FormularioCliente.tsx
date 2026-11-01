@@ -7,6 +7,7 @@ import SelectorMunicipio from "./SelectorMunicipio";
 import { guardarCliente } from "@/app/admin/acciones";
 import { PAISES } from "@/lib/telefono";
 import { lempiras } from "@/lib/negocio";
+import { precioAnual } from "@/lib/promos";
 import type { Cliente, Plan, TipoNegocio, Ubicaciones } from "@/lib/panel/types";
 
 export default function FormularioCliente({
@@ -14,6 +15,7 @@ export default function FormularioCliente({
   planes,
   tipos,
   precioDominio,
+  descuentoAnual = 0,
   hoy,
   proximoSugerido,
   tienda,
@@ -25,6 +27,8 @@ export default function FormularioCliente({
   planes: Plan[];
   tipos: TipoNegocio[];
   precioDominio: number;
+  /** Descuento (%) por pago anual, de Ajustes (3.3). */
+  descuentoAnual?: number;
   hoy: string;
   proximoSugerido: string;
   /** Solo al agregar un cliente: datos para crear su tienda en el mismo paso. */
@@ -39,7 +43,11 @@ export default function FormularioCliente({
   const esOtro = tipo?.nombre.toLowerCase() === "otro";
   const [conDominio, setConDominio] = useState(cliente?.con_dominio ?? false);
   const plan = planes.find((p) => String(p.id) === planId);
-  const cuotaAuto = (plan?.precio_mensual ?? 0) + (conDominio ? precioDominio : 0);
+  const [anual, setAnual] = useState(cliente?.pago_anual ?? false);
+  const mensualAuto = (plan?.precio_mensual ?? 0) + (conDominio ? precioDominio : 0);
+  // Anual (3.3): el plan con descuento y el dominio propio sin descuento
+  const anualAuto = precioAnual(plan?.precio_mensual ?? 0, descuentoAnual) + (conDominio ? Math.round(precioDominio * 12) : 0);
+  const cuotaAuto = mensualAuto;
 
   return (
     <Formulario accion={guardarCliente} boton={cliente?.id ? "Guardar cambios" : "Agregar cliente"}>
@@ -100,7 +108,7 @@ export default function FormularioCliente({
         <label className="block">
           <span className="etiqueta">Dominio propio</span>
           <input name="dominio" maxLength={120} defaultValue={cliente?.dominio} className="campo" placeholder="sunegocio.com" />
-          <span className="mt-1 block text-xs text-gray-500">Se activa en su tienda solo si marcas “Incluye dominio web”.</span>
+          <span className="mt-1 block text-xs text-gray-500">Se activa en su tienda solo si marcas “Dominio propio .com”.</span>
         </label>
       </div>
       {ubicaciones && (
@@ -152,13 +160,32 @@ export default function FormularioCliente({
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="con_dominio" checked={conDominio} onChange={(e) => setConDominio(e.target.checked)} className="h-4 w-4" />
-          Incluye dominio web (+{lempiras(precioDominio)}/mes)
+          Dominio propio .com (+{lempiras(precioDominio)}/mes, opcional: sin él usa la dirección de la plataforma)
         </label>
+        <fieldset>
+          <legend className="etiqueta">Forma de pago</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className={`flex cursor-pointer items-start gap-2 rounded-lg border-2 bg-white p-2.5 text-sm ${!anual ? "border-marca-500" : "border-gray-200"}`}>
+              <input type="radio" name="pago_anual" value="mensual" checked={!anual} onChange={() => setAnual(false)} className="mt-0.5 h-4 w-4" />
+              <span><b>Mensual</b><span className="block text-xs text-gray-600">{lempiras(mensualAuto)} cada mes</span></span>
+            </label>
+            <label className={`flex cursor-pointer items-start gap-2 rounded-lg border-2 bg-white p-2.5 text-sm ${anual ? "border-marca-500" : "border-gray-200"}`}>
+              <input type="radio" name="pago_anual" value="anual" checked={anual} onChange={() => setAnual(true)} className="mt-0.5 h-4 w-4" />
+              <span>
+                <b>Anual{descuentoAnual > 0 ? ` (-${descuentoAnual} % en el plan)` : ""}</b>
+                <span className="block text-xs text-gray-600">{lempiras(anualAuto)} al año. Conserva el descuento mientras renueve anual.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="etiqueta">Cuota mensual</span>
             <input name="cuota_personalizada" inputMode="decimal" defaultValue={cliente?.cuota_personalizada ?? ""} className="campo" placeholder={`Automática: ${lempiras(cuotaAuto)}`} />
-            <span className="mt-1 block text-xs text-gray-500">Déjalo vacío para usar {lempiras(cuotaAuto)}. Escribe otro monto solo si le das un precio especial.</span>
+            <span className="mt-1 block text-xs text-gray-500">
+              Déjalo vacío para usar {lempiras(cuotaAuto)}. Escribe otro monto solo si le das un precio especial
+              {anual ? " (si paga anual, el descuento se aplica sobre ese monto)" : ""}.
+            </span>
           </label>
           <label className="block">
             <span className="etiqueta">Límite de productos</span>
