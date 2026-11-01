@@ -33,6 +33,8 @@ export type Ajustes = {
   precio_carga_extra: number;
   /** Botón "Ver tiendas" y página /tiendas en el sitio oficial (3.1). */
   mostrar_tiendas?: boolean;
+  /** Pago único por la App Android propia con el nombre y logo de la tienda (3.2). */
+  precio_app_propia: number;
 };
 
 export type EstadoCliente = "prueba" | "activo" | "suspendido" | "cancelado";
@@ -219,5 +221,24 @@ export type Publicidad = {
   termina: string | null;
   vistas: number;
   clics: number;
+  creado_en: string;
+};
+
+/** Comisionista: vendedor que busca tiendas (3.2). La identidad, dirección y celular solo los ves tú. */
+export type Comisionista = {
+  id: number;
+  codigo: string;
+  nombre: string;
+  identidad: string;
+  direccion: string;
+  codigo_pais: string;
+  celular: string;
+  zona: string;
+  foto_url: string | null;
+  foto_path: string | null;
+  activo: boolean;
+  notas: string;
+  /** Va dentro del QR del carnet. */
+  token: string;
   creado_en: string;
 };

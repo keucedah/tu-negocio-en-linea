@@ -11,6 +11,7 @@ const COLUMNAS_AJUSTES =
   "nombre_negocio, eslogan, codigo_pais, celular, correo, direccion, precio_instalacion, precio_dominio, dias_aviso, plantilla_cobro, plantilla_vencido, plantilla_recibo";
 const COLUMNAS_AJUSTES_25 = COLUMNAS_AJUSTES + ", cuota_mototaxi, precio_carga_extra";
 const COLUMNAS_AJUSTES_31 = COLUMNAS_AJUSTES_25 + ", mostrar_tiendas";
+const COLUMNAS_AJUSTES_32 = COLUMNAS_AJUSTES_31 + ", precio_app_propia";
 
 /**
  * Hace la consulta con las columnas nuevas y, si todavía no se ejecutó el SQL de esa versión
@@ -41,7 +42,7 @@ const ajustesPublicos = unstable_cache(
     (
       await conRespaldo<Record<string, unknown>>(
         (c) => crearClientePublico().from("ajustes_negocio").select(c).eq("id", 1).maybeSingle(),
-        [COLUMNAS_AJUSTES_31, COLUMNAS_AJUSTES_25, COLUMNAS_AJUSTES],
+        [COLUMNAS_AJUSTES_32, COLUMNAS_AJUSTES_31, COLUMNAS_AJUSTES_25, COLUMNAS_AJUSTES],
       )
     ).data,
   ["ajustes"],
@@ -60,6 +61,8 @@ export const obtenerAjustes = cache(async (): Promise<Ajustes> => {
     precio_carga_extra: Number(data.precio_carga_extra ?? ajustesDemo.precio_carga_extra),
     // Sin el SQL de la 3.1 queda encendido
     mostrar_tiendas: data.mostrar_tiendas !== false,
+    // Sin el SQL de la 3.2 queda el precio de siempre
+    precio_app_propia: Number(data.precio_app_propia ?? ajustesDemo.precio_app_propia),
   };
 });
 

@@ -9,6 +9,9 @@ import { COLOR_ENCABEZADO, COLOR_PRINCIPAL } from "./tema";
 import { obtenerAjustes } from "./panel/datos";
 import { textoBusqueda, type Directorio, type ProductoEncontrado, type TiendaLista, type TipoLista } from "./directorioComun";
 
+// Por si quedaron archivos de la primera 3.1 que leen estos tipos de aquí
+export type { Directorio, Lugar, MunicipioLista, TiendaLista, TipoLista, ProductoEncontrado, FiltrosLista } from "./directorioComun";
+
 /** Máximo de productos que devuelve una búsqueda (para que no se pueda copiar todo de una vez). */
 export const MAXIMO_RESULTADOS = 60;
 const BLOQUE = 1000;
