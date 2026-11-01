@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import FormularioDemo from "@/components/panel/FormularioDemo";
 import SolicitarPlan from "@/components/panel/SolicitarPlan";
+import PeriodoPlanes from "@/components/panel/PeriodoPlanes";
+import { precioAnual, promoInstalacion } from "@/lib/promos";
 import Celular from "@/components/panel/Celular";
 import CelularAnimado from "@/components/panel/CelularAnimado";
 import Revelar from "@/components/Revelar";
@@ -13,7 +15,7 @@ import {
 } from "@/components/panel/Iconos";
 import { obtenerAjustes, obtenerPlanesPublicos as obtenerPlanes, obtenerTipos } from "@/lib/panel/datos";
 import { COLOR_PLAN } from "@/lib/panel/colores";
-import { lempiras } from "@/lib/negocio";
+import { fechaCorta, hoy, lempiras } from "@/lib/negocio";
 import { formatearCelular, numeroWhatsApp } from "@/lib/telefono";
 import { SITIO } from "@/lib/seo";
 
@@ -63,8 +65,16 @@ export default async function Inicio() {
   // "Ver tiendas" (3.1): se enciende o apaga en Ajustes del panel
   const verTiendas = ajustes.mostrar_tiendas !== false;
   // Datos para la ventana "Contratar" (2.9)
+  const h = hoy();
+  const descuentoAnual = ajustes.descuento_anual;
+  const algunaPromo = visibles.some((p) => promoInstalacion(p, ajustes.precio_instalacion, h));
+  const dominioPlataforma = SITIO.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
   const contratar = {
-    planes: visibles.map(({ id, nombre, precio_mensual, limite_productos }) => ({ id, nombre, precio_mensual, limite_productos })),
+    planes: visibles.map(({ id, nombre, precio_mensual, limite_productos, promo_activa, promo_descuento, promo_hasta, promo_texto }) => ({
+      id, nombre, precio_mensual, limite_productos, promo_activa, promo_descuento, promo_hasta, promo_texto,
+    })),
+    descuentoAnual,
+    hoy: h,
     rubros: rubros.map((t) => t.nombre),
     whatsapp,
     precioInstalacion: ajustes.precio_instalacion,
@@ -225,6 +235,11 @@ export default async function Inicio() {
               <p className="mt-4 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600">
                 ¿Más de 100 productos? Los adicionales tienen un costo de <b className="text-gray-800">{lempiras(ajustes.precio_carga_extra)} por cada 50</b>, con tus fotos y datos listos.
               </p>
+              {algunaPromo && (
+                <p className="mt-3 rounded-xl bg-yellow-100 px-3 py-2 text-sm font-semibold text-yellow-900">
+                  🎉 Algunos planes tienen promoción en la instalación. Mira la etiqueta amarilla en cada plan.
+                </p>
+              )}
               <div className="mt-3 flex items-start gap-3 rounded-xl border-2 border-dashed border-marca-500 bg-marca-50 p-3">
                 <IcoCelular className="mt-0.5 h-6 w-6 shrink-0 text-marca-700" />
                 <div className="text-sm">
@@ -237,9 +252,11 @@ export default async function Inicio() {
               </div>
             </div>
 
-            <div>
+            <PeriodoPlanes descuento={descuentoAnual}>
               <p className="mb-3 text-lg font-bold">
-                Mensualidad <span className="font-normal text-gray-300">según la cantidad de productos</span>
+                <span className="group-data-[ver=anual]:hidden">Mensualidad</span>
+                <span className="hidden group-data-[ver=anual]:inline">Plan anual</span>{" "}
+                <span className="font-normal text-gray-300">según la cantidad de productos</span>
               </p>
               <Revelar className="grid gap-4 pt-3 sm:grid-cols-3">
                 {visibles.map((p) => {
@@ -260,10 +277,38 @@ export default async function Inicio() {
                         {p.subtitulo && <p className="text-xs opacity-90">{p.subtitulo}</p>}
                       </div>
                       <div className="p-4">
-                        <p className="text-center text-4xl font-black">{lempiras(p.precio_mensual)}</p>
-                        <p className="text-center text-sm text-gray-500">/mes</p>
+                        <div className="group-data-[ver=anual]:hidden">
+                          <p className="text-center text-4xl font-black">{lempiras(p.precio_mensual)}</p>
+                          <p className="text-center text-sm text-gray-500">/mes</p>
+                        </div>
+                        {descuentoAnual > 0 && (
+                          <div className="hidden text-center group-data-[ver=anual]:block">
+                            <p className="text-sm text-gray-400 line-through">{lempiras(p.precio_mensual * 12)}</p>
+                            <p className="text-4xl font-black">{lempiras(precioAnual(p.precio_mensual, descuentoAnual))}</p>
+                            <p className="text-sm text-gray-500">/año · equivale a {lempiras(Math.round(precioAnual(p.precio_mensual, descuentoAnual) / 12))}/mes</p>
+                            <p className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-800">
+                              Ahorras {lempiras(p.precio_mensual * 12 - precioAnual(p.precio_mensual, descuentoAnual))} al año
+                            </p>
+                          </div>
+                        )}
+                        {(() => {
+                          const promo = promoInstalacion(p, ajustes.precio_instalacion, h);
+                          if (!promo) return null;
+                          return (
+                            <div className="mt-3 rounded-xl border-2 border-yellow-300 bg-yellow-50 px-3 py-2 text-center">
+                              <p className="text-[11px] font-black uppercase tracking-wide text-yellow-800">🎉 Promoción · -{promo.porcentaje} %</p>
+                              <p className="text-sm">
+                                Instalación <s className="whitespace-nowrap text-gray-400">{lempiras(promo.antes)}</s>{" "}
+                                <b className="whitespace-nowrap text-lg text-marino-900">{promo.ahora === 0 ? "GRATIS" : lempiras(promo.ahora)}</b>
+                              </p>
+                              {promo.texto && <p className="text-xs font-semibold text-yellow-900">{promo.texto}</p>}
+                              {promo.hasta && <p className="text-xs text-gray-600">Válida hasta el {fechaCorta(promo.hasta)}</p>}
+                            </div>
+                          );
+                        })()}
                         <ul className="mt-4 space-y-2 text-sm">
                           <li className="flex items-start gap-2"><IcoCheck className="mt-0.5 h-5 w-5 shrink-0" />Hasta {p.limite_productos.toLocaleString("es-HN")} productos</li>
+                          <li className="flex items-start gap-2"><IcoCheck className="mt-0.5 h-5 w-5 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">Tu dirección: {dominioPlataforma}/tu-tienda</span></li>
                           {p.caracteristicas.split("\n").filter(Boolean).map((t) => (
                             <li key={t} className="flex items-start gap-2"><IcoCheck className="mt-0.5 h-5 w-5 shrink-0" />{t}</li>
                           ))}
@@ -301,9 +346,14 @@ export default async function Inicio() {
                 <div className="flex items-center gap-4 rounded-2xl bg-white p-4 text-gray-900">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-marino-800 text-white"><IcoGlobo /></span>
                   <div>
-                    <p className="font-bold">Dominio web <span className="ml-1 rounded-full bg-purple-600 px-2 py-0.5 text-xs text-white">Pago mensual</span></p>
-                    <p className="text-2xl font-black">{lempiras(ajustes.precio_dominio)} <span className="text-sm font-normal text-gray-500">/mes</span></p>
-                    <p className="text-xs text-gray-600">Registro y gestión del dominio (por ejemplo: tunegocio.com)</p>
+                    <p className="text-xs text-gray-700">
+                      <b>Incluido en todos los planes:</b> tu tienda ya tiene su dirección en <b className="[overflow-wrap:anywhere]">{dominioPlataforma}/tu-tienda</b>
+                    </p>
+                    <p className="mt-2 font-bold">
+                      ¿Quieres tu propio .com? <span className="ml-1 rounded-full bg-purple-600 px-2 py-0.5 text-xs text-white">Opcional</span>
+                    </p>
+                    <p className="text-2xl font-black">+{lempiras(ajustes.precio_dominio)} <span className="text-sm font-normal text-gray-500">/mes</span></p>
+                    <p className="text-xs text-gray-600">Registro y gestión de tu dominio propio (por ejemplo: tunegocio.com).{descuentoAnual > 0 && " Sin descuento anual."}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-2xl bg-yellow-50 p-4 text-sm text-gray-800">
@@ -311,7 +361,7 @@ export default async function Inicio() {
                   Los precios pueden estar sujetos a cambio dependiendo de la devaluación de la moneda y el incremento en el costo de los servidores y servicios externos (Supabase, dominio, etc.).
                 </div>
               </div>
-            </div>
+            </PeriodoPlanes>
           </div>
         </div>
       </section>

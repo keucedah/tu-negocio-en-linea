@@ -109,6 +109,8 @@ export async function guardarCliente(_prev: Resultado, f: FormData): Promise<Res
     if (f.has("municipio_id")) datos.municipio_id = Number(f.get("municipio_id")) || null;
     // "Servicio de mototaxi" (2.5.1): solo el administrador lo cambia
     if (f.has("campo_mototaxi")) datos.ofrece_mototaxi = f.get("ofrece_mototaxi") === "on";
+    // Pago anual con descuento (3.3)
+    datos.pago_anual = f.get("pago_anual") === "anual";
     const quitarMunicipio = () => {
       delete datos.municipio_id;
       delete datos.ofrece_mototaxi;
@@ -116,6 +118,11 @@ export async function guardarCliente(_prev: Resultado, f: FormData): Promise<Res
 
     if (id) {
       let { error } = await supabase.from("clientes").update(datos).eq("id", id);
+      if (faltaColumna(error)) {
+        // Sin el SQL de la 3.3 se guarda todo lo demás
+        delete datos.pago_anual;
+        ({ error } = await supabase.from("clientes").update(datos).eq("id", id));
+      }
       if (faltaColumna(error)) {
         quitarMunicipio();
         ({ error } = await supabase.from("clientes").update(datos).eq("id", id));
@@ -128,6 +135,10 @@ export async function guardarCliente(_prev: Resultado, f: FormData): Promise<Res
       return { ok: true, mensaje: "Cambios guardados." };
     }
     let { data, error } = await supabase.from("clientes").insert(datos).select("id").single();
+    if (faltaColumna(error)) {
+      delete datos.pago_anual;
+      ({ data, error } = await supabase.from("clientes").insert(datos).select("id").single());
+    }
     if (faltaColumna(error)) {
       quitarMunicipio();
       ({ data, error } = await supabase.from("clientes").insert(datos).select("id").single());
@@ -330,6 +341,18 @@ export async function guardarPlan(_prev: Resultado, f: FormData): Promise<Result
     if (precio === null || Number.isNaN(precio) || precio < 0) return { ok: false, mensaje: "Escribe el precio mensual." };
     if (limite === null || !Number.isInteger(limite) || limite <= 0) return { ok: false, mensaje: "El límite de productos debe ser un número entero mayor que 0." };
     const color = texto(f, "color", 10);
+    // Promoción en la instalación (3.3)
+    const promoActiva = f.get("promo_activa") === "on";
+    const promoDescuento = numero(f, "promo_descuento");
+    if (promoActiva && (promoDescuento === null || !Number.isInteger(promoDescuento) || promoDescuento < 1 || promoDescuento > 100)) {
+      return { ok: false, mensaje: "Para activar la promoción, escribe un descuento entero entre 1 y 100 %." };
+    }
+    const promo = {
+      promo_activa: promoActiva,
+      promo_descuento: promoDescuento !== null && Number.isInteger(promoDescuento) && promoDescuento >= 0 && promoDescuento <= 100 ? promoDescuento : 0,
+      promo_hasta: fecha(f, "promo_hasta"),
+      promo_texto: texto(f, "promo_texto", 60),
+    };
     const datos = {
       nombre,
       subtitulo: texto(f, "subtitulo", 80),
@@ -341,9 +364,13 @@ export async function guardarPlan(_prev: Resultado, f: FormData): Promise<Result
       visible: f.get("visible") === "on",
       con_publicidad: f.get("con_publicidad") === "on",
     };
-    const guardar = (d: Partial<typeof datos>) =>
+    const guardar = (d: Partial<typeof datos & typeof promo>) =>
       id ? supabase.from("planes").update(d).eq("id", id) : supabase.from("planes").insert(d);
-    let { error } = await guardar(datos);
+    let { error } = await guardar({ ...datos, ...promo });
+    if (faltaColumna(error)) {
+      if (promoActiva) return { ok: false, mensaje: "Para usar promociones, ejecuta primero actualizacion-3.3.sql en Supabase." };
+      ({ error } = await guardar(datos));
+    }
     if (faltaColumna(error)) {
       const { con_publicidad: _sinColumna, ...antes } = datos;
       void _sinColumna;
@@ -479,6 +506,10 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
     const app = numero(f, "precio_app_propia");
     if (app !== null && (Number.isNaN(app) || app < 0)) return { ok: false, mensaje: "Revisa el precio de la App propia." };
     const nuevos32 = app === null ? nuevos31 : { ...nuevos31, precio_app_propia: app };
+    // 3.3: descuento por pago anual
+    const anual = numero(f, "descuento_anual");
+    if (anual !== null && (Number.isNaN(anual) || anual < 0 || anual > 100)) return { ok: false, mensaje: "El descuento anual debe estar entre 0 y 100 %." };
+    const nuevos33 = anual === null ? nuevos32 : { ...nuevos32, descuento_anual: anual };
     const guardar = (extra: Record<string, number | boolean>) => supabase
       .from("ajustes_negocio")
       .update({
@@ -498,7 +529,8 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
         actualizado_en: new Date().toISOString(),
       })
       .eq("id", 1);
-    let { error } = await guardar(nuevos32);
+    let { error } = await guardar(nuevos33);
+    if (faltaColumna(error)) ({ error } = await guardar(nuevos32));
     if (faltaColumna(error)) ({ error } = await guardar(nuevos31));
     if (faltaColumna(error)) ({ error } = await guardar(nuevos25));
     if (faltaColumna(error)) ({ error } = await guardar({}));

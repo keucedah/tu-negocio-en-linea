@@ -12,9 +12,10 @@ import { nombreTipo, obtenerAjustes, obtenerCliente, obtenerPagos, obtenerPlanes
 import { mensajeCobro } from "@/lib/panel/filas";
 import { datosRecibo, numeroRecibo } from "@/lib/panel/recibo";
 import {
-  NOMBRE_CONCEPTO, cuotaMensual, datosMensaje, enlaceWhatsApp, estadoCobro, fechaCorta, hoy, lempiras, limiteProductos, llenarPlantilla, sumarMeses, textoCobro,
+  NOMBRE_CONCEPTO, cuotaCobro, datosMensaje, mesesCobro, enlaceWhatsApp, estadoCobro, fechaCorta, hoy, lempiras, limiteProductos, llenarPlantilla, sumarMeses, textoCobro,
 } from "@/lib/negocio";
 import { formatearCelular, numeroWhatsApp } from "@/lib/telefono";
+import { instalacionDelPlan } from "@/lib/promos";
 import { nombreMunicipio, obtenerUbicaciones } from "@/lib/panel/ubicaciones";
 
 export default async function FichaCliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string; error_tienda?: string }> }) {
@@ -27,7 +28,9 @@ export default async function FichaCliente({ params, searchParams }: { params: P
   const tipo = nombreTipo(cliente, tipos);
 
   const plan = planes.find((p) => p.id === cliente.plan_id);
-  const cuota = cuotaMensual(cliente, plan, ajustes);
+  // Lo que se cobra en cada pago: un mes, o el año si paga anual (3.3)
+  const cuota = cuotaCobro(cliente, plan, ajustes);
+  const meses = mesesCobro(cliente);
   const limite = limiteProductos(cliente, plan);
   const cobro = estadoCobro(cliente, ajustes.dias_aviso);
   const numero = numeroWhatsApp(cliente.codigo_pais, cliente.celular);
@@ -94,10 +97,14 @@ export default async function FichaCliente({ params, searchParams }: { params: P
             <h2 className="mb-3 text-lg font-bold">Plan y cobro</h2>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div><dt className="text-gray-500">Plan</dt><dd className="font-semibold">{plan?.nombre ?? "Sin plan"}</dd></div>
-              <div><dt className="text-gray-500">Cuota mensual</dt><dd className="text-xl font-black">{lempiras(cuota)}</dd></div>
+              <div>
+                <dt className="text-gray-500">{cliente.pago_anual ? "Cuota anual" : "Cuota mensual"}</dt>
+                <dd className="text-xl font-black">{lempiras(cuota)}</dd>
+                {cliente.pago_anual && <dd className="text-xs font-semibold text-green-700">Pago anual con {ajustes.descuento_anual} % de descuento en el plan</dd>}
+              </div>
               <div><dt className="text-gray-500">Límite de productos</dt><dd className="font-semibold">{limite?.toLocaleString("es-HN") ?? "—"}{cliente.limite_personalizado ? " (especial)" : ""}</dd></div>
               <div><dt className="text-gray-500">Próximo pago</dt><dd className="font-semibold">{fechaCorta(cliente.proximo_pago)}</dd></div>
-              <div><dt className="text-gray-500">Dominio</dt><dd className="font-semibold">{cliente.con_dominio ? cliente.dominio || "Sí" : "No incluido"}</dd></div>
+              <div><dt className="text-gray-500">Dominio propio</dt><dd className="font-semibold">{cliente.con_dominio ? cliente.dominio || "Sí" : "No (usa la dirección de la plataforma)"}</dd></div>
               <div><dt className="text-gray-500">Total pagado</dt><dd className="font-semibold">{lempiras(total)}</dd></div>
             </dl>
             <Formulario accion={cambiarPlan} boton="Cambiar plan" className="mt-4 flex flex-wrap items-start gap-2 border-t pt-4" claseBoton="boton-primario">
@@ -150,15 +157,15 @@ export default async function FichaCliente({ params, searchParams }: { params: P
                 <label className="block">
                   <span className="etiqueta">Concepto</span>
                   <select name="concepto" defaultValue="mensualidad" className="campo">
-                    <option value="mensualidad">Mensualidad</option>
-                    <option value="instalacion">Instalación ({lempiras(ajustes.precio_instalacion)})</option>
+                    <option value="mensualidad">{cliente.pago_anual ? "Mensualidad (pago anual)" : "Mensualidad"}</option>
+                    <option value="instalacion">Instalación ({lempiras(instalacionDelPlan(plan, ajustes.precio_instalacion, h))})</option>
                     <option value="dominio">Dominio</option>
                     <option value="otro">Otro</option>
                   </select>
                 </label>
                 <label className="block">
                   <span className="etiqueta">Meses que paga</span>
-                  <input name="meses" type="number" min={1} max={24} defaultValue={1} className="campo" />
+                  <input name="meses" type="number" min={1} max={24} defaultValue={meses} className="campo" />
                   <span className="mt-1 block text-xs text-gray-500">Solo para mensualidad: adelanta el próximo pago.</span>
                 </label>
                 <label className="block">
@@ -218,7 +225,7 @@ export default async function FichaCliente({ params, searchParams }: { params: P
         <div className="space-y-6">
           <section className="tarjeta">
             <h2 className="mb-3 text-lg font-bold">Datos del cliente</h2>
-            <FormularioCliente cliente={cliente} planes={planes} tipos={tipos} ubicaciones={ubicaciones} precioDominio={ajustes.precio_dominio} hoy={h} proximoSugerido={sumarMeses(h, 1)} />
+            <FormularioCliente cliente={cliente} planes={planes} tipos={tipos} ubicaciones={ubicaciones} precioDominio={ajustes.precio_dominio} descuentoAnual={ajustes.descuento_anual} hoy={h} proximoSugerido={sumarMeses(h, 1)} />
           </section>
 
           <SeccionTienda cliente={cliente} ajustes={ajustes} />

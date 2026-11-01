@@ -26,6 +26,7 @@ export default async function NuevoCliente({ searchParams }: { searchParams: Pro
           tipos={tipos}
           ubicaciones={ubicaciones}
           precioDominio={ajustes.precio_dominio}
+          descuentoAnual={ajustes.descuento_anual}
           hoy={h}
           proximoSugerido={sumarMeses(h, 1)}
           tienda={puedeCrearTienda ? { claveSugerida: claveAleatoria(), urlTiendas: await urlSitio() } : undefined}
