@@ -30,7 +30,7 @@ const FUNCIONES = [
   { icono: IcoCarrito, titulo: "Carrito de pedidos", texto: "Tus clientes arman su lista con cantidades desde el celular." },
   { icono: IcoWhatsApp, titulo: "Pedidos por WhatsApp", texto: "El pedido te llega listo a tu WhatsApp con un solo toque." },
   { icono: IcoCategorias, titulo: "Categorías para tu rubro", texto: "Tu tienda empieza con las categorías de tu tipo de negocio." },
-  { icono: IcoCelular, titulo: "App Android con tu marca", texto: "Tus clientes ven tu catálogo en su celular, aun sin internet." },
+  { icono: IcoCelular, titulo: "App Android con tu marca", texto: "Opcional: tu propia app con tu nombre y logo, aun sin internet. Tiene un costo adicional." },
 ];
 
 const INSTALACION = [
@@ -69,6 +69,7 @@ export default async function Inicio() {
     whatsapp,
     precioInstalacion: ajustes.precio_instalacion,
     precioDominio: ajustes.precio_dominio,
+    precioApp: ajustes.precio_app_propia,
   };
   // Con tres planes o más se resalta el del medio como recomendado
   const recomendado = visibles.length >= 3 ? visibles[Math.floor((visibles.length - 1) / 2)].id : null;
@@ -224,6 +225,16 @@ export default async function Inicio() {
               <p className="mt-4 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600">
                 ¿Más de 100 productos? Los adicionales tienen un costo de <b className="text-gray-800">{lempiras(ajustes.precio_carga_extra)} por cada 50</b>, con tus fotos y datos listos.
               </p>
+              <div className="mt-3 flex items-start gap-3 rounded-xl border-2 border-dashed border-marca-500 bg-marca-50 p-3">
+                <IcoCelular className="mt-0.5 h-6 w-6 shrink-0 text-marca-700" />
+                <div className="text-sm">
+                  <p className="font-bold text-gray-900">App Android propia con tu nombre y logo</p>
+                  <p className="text-2xl font-black text-marino-900">
+                    + {lempiras(ajustes.precio_app_propia)} <span className="text-xs font-semibold text-gray-600">pago único</span>
+                  </p>
+                  <p className="text-xs text-gray-600">Costo adicional: no está incluida en la instalación ni en la mensualidad.</p>
+                </div>
+              </div>
             </div>
 
             <div>
@@ -268,6 +279,23 @@ export default async function Inicio() {
                   );
                 })}
               </Revelar>
+
+              <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-marca-500 to-marca-600 p-5 text-white sm:flex-row sm:items-center">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30"><IcoBolsa className="h-8 w-8" /></span>
+                <div className="flex-1">
+                  <p className="text-xs font-bold uppercase tracking-wide text-white/80">Incluido en todos los planes</p>
+                  <p className="text-lg font-black leading-snug">Con cualquier plan, tu tienda aparece en la tienda oficial de {ajustes.nombre_negocio}</p>
+                  <p className="mt-1 text-sm text-white/90">
+                    Junto a otros negocios, por categoría y municipio. Muy pronto también en nuestra App para Android en <b>Google Play</b>,
+                    y más adelante en la <b>App Store</b> para iPhone.
+                  </p>
+                </div>
+                {verTiendas && (
+                  <Link href="/tiendas" className="boton shrink-0 bg-white px-4 py-2.5 font-bold text-marca-700 hover:bg-gray-100">
+                    Ver tiendas
+                  </Link>
+                )}
+              </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="flex items-center gap-4 rounded-2xl bg-white p-4 text-gray-900">

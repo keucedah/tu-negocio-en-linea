@@ -53,6 +53,11 @@ export default async function Ajustes() {
               <span className="mt-1 block text-xs text-gray-500">La instalación incluye los primeros 100 productos.</span>
             </label>
             <label className="block">
+              <span className="etiqueta">App Android propia con la marca de la tienda (L, pago único)</span>
+              <input name="precio_app_propia" inputMode="decimal" defaultValue={a.precio_app_propia} className="campo" />
+              <span className="mt-1 block text-xs text-gray-500">Costo adicional, aparte de la instalación y del plan. Sale en tu página y en “Contratar”.</span>
+            </label>
+            <label className="block">
               <span className="etiqueta">Mensualidad de cada mototaxista (L)</span>
               <input name="cuota_mototaxi" inputMode="decimal" defaultValue={a.cuota_mototaxi} className="campo" />
               <span className="mt-1 block text-xs text-gray-500">Los pagos ya registrados conservan su monto.</span>

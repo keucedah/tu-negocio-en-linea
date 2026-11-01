@@ -18,13 +18,12 @@ import { formatearCelular, numeroWhatsApp } from "@/lib/telefono";
 import { nombreMunicipio, obtenerUbicaciones } from "@/lib/panel/ubicaciones";
 
 export default async function FichaCliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string; error_tienda?: string }> }) {
-  const { id } = await params;
-  const { nuevo, error_tienda } = await searchParams;
-  const cliente = await obtenerCliente(Number(id));
-  if (!cliente) notFound();
-  const [planes, ajustes, pagos, tipos, ubicaciones] = await Promise.all([
-    obtenerPlanes(), obtenerAjustes(), obtenerPagos(cliente.id), obtenerTipos(), obtenerUbicaciones(),
+  const [{ id }, { nuevo, error_tienda }] = await Promise.all([params, searchParams]);
+  // Todo al mismo tiempo (3.2): el id ya viene en la dirección
+  const [cliente, planes, ajustes, pagos, tipos, ubicaciones] = await Promise.all([
+    obtenerCliente(Number(id)), obtenerPlanes(), obtenerAjustes(), obtenerPagos(Number(id)), obtenerTipos(), obtenerUbicaciones(),
   ]);
+  if (!cliente) notFound();
   const tipo = nombreTipo(cliente, tipos);
 
   const plan = planes.find((p) => p.id === cliente.plan_id);

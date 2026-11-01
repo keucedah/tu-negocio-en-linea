@@ -65,7 +65,21 @@ export default async function Admin({
 
   const fila = await obtenerFilaTienda((await params).tienda);
   if (!fila) notFound();
-  const { user, esAdmin } = await obtenerAdminTienda(fila.id);
+  const sp = await searchParams;
+  const pedido = sp.s;
+  const seccion: Seccion = SECCIONES.some((x) => x.id === pedido) ? (pedido as Seccion) : "productos";
+  const q = (sp.q ?? "").slice(0, 60);
+  const tienda = aTienda(fila);
+  // Permiso y productos al mismo tiempo (3.2). Las reglas de la base de datos protegen los datos igual;
+  // si no tiene permiso, lo leído no se muestra.
+  const [{ user, esAdmin }, [{ categorias, conteo, total, top, productos, encontrados, pagina }, base, usadas]] = await Promise.all([
+    obtenerAdminTienda(fila.id),
+    Promise.all([
+      obtenerPanelProductos(fila.id, q, Math.floor(Number(sp.pagina)) || 1),
+      obtenerBase(),
+      seccion === "productos" ? obtenerMedidasUsadas(fila.id, tienda.gruposMedidas.flatMap((g) => g.tallas)) : Promise.resolve([]),
+    ]),
+  ]);
   if (!user || !esAdmin) {
     return (
       <Aviso titulo="Sin permisos de administrador">
@@ -77,16 +91,6 @@ export default async function Admin({
     );
   }
 
-  const sp = await searchParams;
-  const pedido = sp.s;
-  const seccion: Seccion = SECCIONES.some((x) => x.id === pedido) ? (pedido as Seccion) : "productos";
-  const q = (sp.q ?? "").slice(0, 60);
-  const tienda = aTienda(fila);
-  const [{ categorias, conteo, total, top, productos, encontrados, pagina }, base, usadas] = await Promise.all([
-    obtenerPanelProductos(fila.id, q, Math.floor(Number(sp.pagina)) || 1),
-    obtenerBase(),
-    seccion === "productos" ? obtenerMedidasUsadas(fila.id, tienda.gruposMedidas.flatMap((g) => g.tallas)) : Promise.resolve([]),
-  ]);
   const nombreCat = new Map(categorias.map((c) => [c.id, c.nombre]));
   const paginas = Math.max(1, Math.ceil(encontrados / POR_PAGINA_PANEL));
   const enlacePagina = (n: number) => {

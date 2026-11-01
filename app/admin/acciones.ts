@@ -475,6 +475,10 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
     if (cargaExtra !== null) nuevos25.precio_carga_extra = cargaExtra;
     // 3.1: "Ver tiendas" en el sitio oficial (la casilla solo manda valor cuando está marcada)
     const nuevos31 = { ...nuevos25, mostrar_tiendas: f.get("mostrar_tiendas") === "on" };
+    // 3.2: precio de la App propia con la marca de la tienda
+    const app = numero(f, "precio_app_propia");
+    if (app !== null && (Number.isNaN(app) || app < 0)) return { ok: false, mensaje: "Revisa el precio de la App propia." };
+    const nuevos32 = app === null ? nuevos31 : { ...nuevos31, precio_app_propia: app };
     const guardar = (extra: Record<string, number | boolean>) => supabase
       .from("ajustes_negocio")
       .update({
@@ -494,7 +498,8 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
         actualizado_en: new Date().toISOString(),
       })
       .eq("id", 1);
-    let { error } = await guardar(nuevos31);
+    let { error } = await guardar(nuevos32);
+    if (faltaColumna(error)) ({ error } = await guardar(nuevos31));
     if (faltaColumna(error)) ({ error } = await guardar(nuevos25));
     if (faltaColumna(error)) ({ error } = await guardar({}));
     if (error) return { ok: false, mensaje: "No se pudo guardar: " + error.message };

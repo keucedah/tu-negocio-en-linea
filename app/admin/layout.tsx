@@ -33,8 +33,8 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
   const pendientes = solicitudes.filter((s) => !s.atendida).length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-marino-900 text-white">
+    <div className="min-h-screen bg-gray-50 print:bg-white">
+      <header className="bg-marino-900 text-white print:hidden">
         <div className="mx-auto max-w-6xl px-4">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <Link href="/admin" className="flex items-center gap-2">
@@ -55,11 +55,11 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         </div>
       </header>
       {!supabaseConfigurado && (
-        <p className="bg-yellow-100 px-4 py-2 text-center text-sm text-yellow-900">
+        <p className="bg-yellow-100 px-4 py-2 text-center text-sm text-yellow-900 print:hidden">
           Modo demostración: estos clientes son de ejemplo y los cambios no se guardan. Conecta Supabase siguiendo el manual.
         </p>
       )}
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 print:max-w-none print:p-0">{children}</main>
       <CierreInactividad accion={cerrarSesion} />
     </div>
   );
