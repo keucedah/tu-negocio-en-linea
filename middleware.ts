@@ -105,5 +105,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Todo menos archivos internos de Next.js y archivos con extensión (imágenes, íconos)
-  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"],
+  matcher: ["/((?!_next/|_vercel/|.*\\.[a-zA-Z0-9]+$).*)"],
 };
