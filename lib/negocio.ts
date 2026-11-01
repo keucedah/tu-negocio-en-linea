@@ -1,5 +1,6 @@
 // Cálculos del negocio: cuotas, fechas de pago, estado de cobro y mensajes de WhatsApp.
 import { lempiras } from "./precio";
+import { precioAnual } from "./promos";
 import { formatearCelular, numeroWhatsApp } from "./telefono";
 import type { Ajustes, Cliente, Plan } from "./panel/types";
 
@@ -36,10 +37,38 @@ export function diasHasta(iso: string, desde = hoy()): number {
   return Math.round((a - b) / 86400000);
 }
 
-export function cuotaMensual(cliente: Cliente, plan: Plan | undefined, ajustes: Ajustes): number {
+/** Mensualidad normal (sin descuento anual): plan + dominio propio, o la cuota especial. */
+function cuotaNormal(cliente: Cliente, plan: Plan | undefined, ajustes: Ajustes): number {
   if (cliente.cuota_personalizada != null) return Number(cliente.cuota_personalizada);
   return Number(plan?.precio_mensual ?? 0) + (cliente.con_dominio ? Number(ajustes.precio_dominio) : 0);
 }
+
+/**
+ * Lo que paga en un año si paga anual (3.3): el plan con el descuento anual y el dominio propio sin descuento.
+ * Con cuota especial, el descuento se aplica sobre esa cuota.
+ */
+export function cuotaAnual(cliente: Cliente, plan: Plan | undefined, ajustes: Ajustes): number {
+  const d = Number(ajustes.descuento_anual ?? 0);
+  if (cliente.cuota_personalizada != null) return precioAnual(Number(cliente.cuota_personalizada), d);
+  return precioAnual(Number(plan?.precio_mensual ?? 0), d) + (cliente.con_dominio ? Math.round(Number(ajustes.precio_dominio) * 12) : 0);
+}
+
+/** Lo que se le cobra en cada pago: un mes, o el año completo si paga anual. */
+export function cuotaCobro(cliente: Cliente, plan: Plan | undefined, ajustes: Ajustes): number {
+  return cliente.pago_anual ? cuotaAnual(cliente, plan, ajustes) : cuotaNormal(cliente, plan, ajustes);
+}
+
+/** Meses que cubre cada pago: 12 si paga anual, 1 si paga mensual. */
+export const mesesCobro = (cliente: Cliente) => (cliente.pago_anual ? 12 : 1);
+
+/** Lo que equivale a un mes (para sumar el ingreso mensual). Si paga anual, el año entre 12. */
+export function cuotaMensual(cliente: Cliente, plan: Plan | undefined, ajustes: Ajustes): number {
+  return cliente.pago_anual ? Math.round((cuotaAnual(cliente, plan, ajustes) / 12) * 100) / 100 : cuotaNormal(cliente, plan, ajustes);
+}
+
+/** "L 250/mes" o "L 2,700/año". */
+export const textoCuota = (cliente: Cliente, plan: Plan | undefined, ajustes: Ajustes) =>
+  `${lempiras(cuotaCobro(cliente, plan, ajustes))}/${cliente.pago_anual ? "año" : "mes"}`;
 
 export function limiteProductos(cliente: Cliente, plan: Plan | undefined): number | null {
   return cliente.limite_personalizado ?? plan?.limite_productos ?? null;
@@ -80,8 +109,8 @@ export function datosMensaje(cliente: Cliente, plan: Plan | undefined, ajustes: 
   return {
     contacto: cliente.contacto || cliente.negocio,
     negocio: cliente.negocio,
-    plan: plan ? `plan ${plan.nombre}` : "sin plan",
-    monto: lempiras(cuotaMensual(cliente, plan, ajustes)),
+    plan: plan ? `plan ${plan.nombre}${cliente.pago_anual ? ", pago anual" : ""}` : "sin plan",
+    monto: lempiras(cuotaCobro(cliente, plan, ajustes)),
     fecha: fechaCorta(cliente.proximo_pago),
     limite: String(limiteProductos(cliente, plan) ?? "—"),
     mi_negocio: ajustes.nombre_negocio,

@@ -12,6 +12,7 @@ const COLUMNAS_AJUSTES =
 const COLUMNAS_AJUSTES_25 = COLUMNAS_AJUSTES + ", cuota_mototaxi, precio_carga_extra";
 const COLUMNAS_AJUSTES_31 = COLUMNAS_AJUSTES_25 + ", mostrar_tiendas";
 const COLUMNAS_AJUSTES_32 = COLUMNAS_AJUSTES_31 + ", precio_app_propia";
+const COLUMNAS_AJUSTES_33 = COLUMNAS_AJUSTES_32 + ", descuento_anual";
 
 /**
  * Hace la consulta con las columnas nuevas y, si todavía no se ejecutó el SQL de esa versión
@@ -30,9 +31,18 @@ export async function conRespaldo<T>(
 }
 
 // Postgres devuelve numeric como texto: se convierte a número.
-const aPlan = (p: Plan): Plan => ({ ...p, precio_mensual: Number(p.precio_mensual), con_publicidad: p.con_publicidad !== false });
+const aPlan = (p: Plan): Plan => ({
+  ...p,
+  precio_mensual: Number(p.precio_mensual),
+  con_publicidad: p.con_publicidad !== false,
+  promo_activa: p.promo_activa === true,
+  promo_descuento: Number(p.promo_descuento ?? 0),
+  promo_hasta: p.promo_hasta ?? null,
+  promo_texto: p.promo_texto ?? "",
+});
 const COLUMNAS_PLAN = "id, nombre, subtitulo, precio_mensual, limite_productos, caracteristicas, color, orden, visible";
 const COLUMNAS_PLAN_25 = COLUMNAS_PLAN + ", con_publicidad";
+const COLUMNAS_PLAN_33 = COLUMNAS_PLAN_25 + ", promo_activa, promo_descuento, promo_hasta, promo_texto";
 
 // Ajustes, planes visibles y tipos de negocio son públicos: se leen sin sesión y se guardan en caché.
 const opcionesCache = { tags: [TAG_PLATAFORMA], revalidate: SEGUNDOS_CACHE };
@@ -42,7 +52,7 @@ const ajustesPublicos = unstable_cache(
     (
       await conRespaldo<Record<string, unknown>>(
         (c) => crearClientePublico().from("ajustes_negocio").select(c).eq("id", 1).maybeSingle(),
-        [COLUMNAS_AJUSTES_32, COLUMNAS_AJUSTES_31, COLUMNAS_AJUSTES_25, COLUMNAS_AJUSTES],
+        [COLUMNAS_AJUSTES_33, COLUMNAS_AJUSTES_32, COLUMNAS_AJUSTES_31, COLUMNAS_AJUSTES_25, COLUMNAS_AJUSTES],
       )
     ).data,
   ["ajustes"],
@@ -63,6 +73,8 @@ export const obtenerAjustes = cache(async (): Promise<Ajustes> => {
     mostrar_tiendas: data.mostrar_tiendas !== false,
     // Sin el SQL de la 3.2 queda el precio de siempre
     precio_app_propia: Number(data.precio_app_propia ?? ajustesDemo.precio_app_propia),
+    // Sin el SQL de la 3.3 queda el 10 %
+    descuento_anual: Number(data.descuento_anual ?? ajustesDemo.descuento_anual),
   };
 });
 
@@ -70,7 +82,7 @@ const planesVisibles = unstable_cache(
   async (): Promise<Plan[]> => {
     const { data, error } = await conRespaldo<Plan[]>(
       (c) => crearClientePublico().from("planes").select(c).eq("visible", true).order("orden").order("id"),
-      [COLUMNAS_PLAN_25, COLUMNAS_PLAN],
+      [COLUMNAS_PLAN_33, COLUMNAS_PLAN_25, COLUMNAS_PLAN],
     );
     if (error) throw error;
     return (data ?? []).map(aPlan);
@@ -90,7 +102,7 @@ export const obtenerPlanes = cache(async (): Promise<Plan[]> => {
   const supabase = await crearClienteServidor();
   const { data, error } = await conRespaldo<Plan[]>(
     (c) => supabase.from("planes").select(c).order("orden").order("id"),
-    [COLUMNAS_PLAN_25, COLUMNAS_PLAN],
+    [COLUMNAS_PLAN_33, COLUMNAS_PLAN_25, COLUMNAS_PLAN],
   );
   if (error) throw error;
   return (data ?? []).map(aPlan);
@@ -99,11 +111,13 @@ export const obtenerPlanes = cache(async (): Promise<Plan[]> => {
 const COLUMNAS_CLIENTE =
   "id, negocio, contacto, codigo_pais, celular, correo, direccion, sitio_url, dominio, plan_id, con_dominio, limite_personalizado, cuota_personalizada, estado, fecha_inicio, proximo_pago, instalacion_pagada, notas, tipo_negocio_id, tipo_negocio_otro, tienda_id, creado_en";
 const COLUMNAS_CLIENTE_25 = COLUMNAS_CLIENTE + ", municipio_id, ofrece_mototaxi";
+const COLUMNAS_CLIENTE_33 = COLUMNAS_CLIENTE_25 + ", pago_anual";
 
 const aCliente = (c: Cliente): Cliente => ({
   ...c,
   municipio_id: c.municipio_id ?? null,
   ofrece_mototaxi: c.ofrece_mototaxi !== false,
+  pago_anual: c.pago_anual === true,
   cuota_personalizada: c.cuota_personalizada == null ? null : Number(c.cuota_personalizada),
 });
 const aPago = (p: Pago): Pago => ({ ...p, monto: Number(p.monto), numero_recibo: Number(p.numero_recibo) });
@@ -113,7 +127,7 @@ export async function obtenerClientes(): Promise<Cliente[]> {
   const supabase = await crearClienteServidor();
   const { data, error } = await conRespaldo<Cliente[]>(
     (c) => supabase.from("clientes").select(c).order("negocio"),
-    [COLUMNAS_CLIENTE_25, COLUMNAS_CLIENTE],
+    [COLUMNAS_CLIENTE_33, COLUMNAS_CLIENTE_25, COLUMNAS_CLIENTE],
   );
   if (error) throw error;
   return (data ?? []).map(aCliente);
@@ -124,7 +138,7 @@ export async function obtenerCliente(id: number): Promise<Cliente | null> {
   const supabase = await crearClienteServidor();
   const { data } = await conRespaldo<Cliente>(
     (c) => supabase.from("clientes").select(c).eq("id", id).maybeSingle(),
-    [COLUMNAS_CLIENTE_25, COLUMNAS_CLIENTE],
+    [COLUMNAS_CLIENTE_33, COLUMNAS_CLIENTE_25, COLUMNAS_CLIENTE],
   );
   return data ? aCliente(data) : null;
 }

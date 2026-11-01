@@ -6,7 +6,7 @@ const caracteristicas = "Imágenes optimizadas en WebP\nAlmacenamiento en la nub
 
 export const planesDemo: Plan[] = [
   { id: 1, nombre: "Básico", subtitulo: "Para negocios pequeños", precio_mensual: 250, limite_productos: 2000, caracteristicas, color: "azul", orden: 1, visible: true, con_publicidad: true },
-  { id: 2, nombre: "Pro", subtitulo: "Negocios en crecimiento", precio_mensual: 500, limite_productos: 10000, caracteristicas, color: "naranja", orden: 2, visible: true, con_publicidad: true },
+  { id: 2, nombre: "Pro", subtitulo: "Negocios en crecimiento", precio_mensual: 500, limite_productos: 10000, caracteristicas, color: "naranja", orden: 2, visible: true, con_publicidad: true, promo_activa: true, promo_descuento: 20, promo_hasta: null, promo_texto: "Promo de noviembre" },
   { id: 3, nombre: "Pro Plus", subtitulo: "Alto volumen", precio_mensual: 800, limite_productos: 50000, caracteristicas, color: "verde", orden: 3, visible: true, con_publicidad: false },
 ];
 
@@ -24,6 +24,7 @@ export const ajustesDemo: Ajustes = {
   precio_carga_extra: 150,
   mostrar_tiendas: true,
   precio_app_propia: 3000,
+  descuento_anual: 10,
   plantilla_cobro:
     "Hola {contacto}, le saluda {mi_negocio}.\nLe recordamos que el pago mensual de su tienda en línea ({negocio}) por *{monto}* ({plan}) vence el *{fecha}*.\nPuede pagar por transferencia o en efectivo. Al pagar, envíenos el comprobante por aquí. ¡Gracias por su preferencia!",
   plantilla_vencido:
@@ -67,7 +68,7 @@ function cliente(id: number, c: Partial<Cliente> & Pick<Cliente, "negocio">): Cl
 export const clientesDemo: Cliente[] = [
   cliente(1, { negocio: "Ferretería El Constructor", contacto: "Carlos Martínez", celular: "99887766", direccion: "Nacaome, Valle", plan_id: 2, con_dominio: true, dominio: "elconstructorhn.com", sitio_url: "https://elconstructorhn.com", proximo_pago: dias(-3) }),
   cliente(2, { negocio: "Boutique Lagos", contacto: "Ana Lagos", tipo_negocio_id: 3, celular: "33445566", direccion: "San Lorenzo, Valle", plan_id: 1, proximo_pago: dias(2) }),
-  cliente(3, { negocio: "Farmacia Central", contacto: "José Rivera", tipo_negocio_id: 5, celular: "97776655", direccion: "Choluteca", plan_id: 3, con_dominio: true, dominio: "farmaciacentral.hn", proximo_pago: dias(18) }),
+  cliente(3, { negocio: "Farmacia Central", contacto: "José Rivera", tipo_negocio_id: 5, celular: "97776655", direccion: "Choluteca", plan_id: 3, con_dominio: true, dominio: "farmaciacentral.hn", proximo_pago: dias(18), pago_anual: true }),
   cliente(4, { negocio: "Pulpería San Juan", contacto: "María Flores", tipo_negocio_id: 2, celular: "88112233", direccion: "Langue, Valle", plan_id: 1, estado: "prueba", instalacion_pagada: false, proximo_pago: dias(9), notas: "Probando 15 días antes de pagar la instalación." }),
   cliente(5, { negocio: "Taller y Repuestos Aguilar", contacto: "Luis Aguilar", tipo_negocio_id: 11, tipo_negocio_otro: "Taller mecánico", celular: "94556677", direccion: "Goascorán, Valle", plan_id: 2, estado: "suspendido", proximo_pago: dias(-35), notas: "Suspendido por falta de pago." }),
 ];

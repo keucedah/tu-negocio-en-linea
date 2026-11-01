@@ -1,5 +1,5 @@
 import { COLOR_PLAN } from "./colores";
-import { cuotaMensual, datosMensaje, enlaceWhatsApp, estadoCobro, fechaCorta, lempiras, limiteProductos, llenarPlantilla, textoCobro } from "../negocio";
+import { datosMensaje, textoCuota, enlaceWhatsApp, estadoCobro, fechaCorta, lempiras, limiteProductos, llenarPlantilla, textoCobro } from "../negocio";
 import { formatearCelular } from "../telefono";
 import type { Ajustes, Cliente, Plan, TipoNegocio } from "./types";
 import type { FilaCliente } from "@/components/panel/ListaClientes";
@@ -23,7 +23,7 @@ export function aFila(c: Cliente, planes: Plan[], a: Ajustes, tipos: TipoNegocio
     plan: plan ? `Plan ${plan.nombre}` : "Sin plan",
     claseplan: plan ? COLOR_PLAN[plan.color].insignia : "bg-gray-100 text-gray-600",
     limite: limiteProductos(c, plan)?.toLocaleString("es-HN") ?? "—",
-    cuota: lempiras(cuotaMensual(c, plan, a)),
+    cuota: textoCuota(c, plan, a),
     estado: c.estado,
     cobro: cobro.estado,
     textoCobro: textoCobro(cobro),

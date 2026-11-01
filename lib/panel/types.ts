@@ -12,6 +12,11 @@ export type Plan = {
   visible: boolean;
   /** Las tiendas con este plan muestran publicidad de otras tiendas (2.5). */
   con_publicidad: boolean;
+  /** Promoción en la instalación (3.3): porcentaje de descuento, fecha final opcional y texto corto. */
+  promo_activa?: boolean;
+  promo_descuento?: number;
+  promo_hasta?: string | null;
+  promo_texto?: string;
 };
 
 export type Ajustes = {
@@ -35,6 +40,8 @@ export type Ajustes = {
   mostrar_tiendas?: boolean;
   /** Pago único por la App Android propia con el nombre y logo de la tienda (3.2). */
   precio_app_propia: number;
+  /** Descuento (%) por pagar el año completo. Solo sobre el plan, no sobre el dominio propio (3.3). */
+  descuento_anual: number;
 };
 
 export type EstadoCliente = "prueba" | "activo" | "suspendido" | "cancelado";
@@ -65,6 +72,8 @@ export type Cliente = {
   municipio_id: number | null;
   /** "Servicio de mototaxi" en su tienda: solo el administrador lo cambia (2.5.1). */
   ofrece_mototaxi: boolean;
+  /** Paga el año completo con descuento (3.3). */
+  pago_anual?: boolean;
   creado_en: string;
 };
 
