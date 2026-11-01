@@ -8,6 +8,31 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.3: promoción en la instalación, pago anual y dominio propio opcional
+
+**Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.3.sql`** (necesita el de la 3.2).
+Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel). Sin el SQL el sitio sigue igual que antes:
+sin promociones y con 10 % anual calculado, pero no se puede guardar "pago anual" en un cliente.
+
+- **Panel → Planes → Promoción en la instalación:** casilla *Activar promoción*, descuento en %, fecha final opcional y
+  texto corto. En la página, el plan muestra la instalación con el precio normal tachado y el nuevo (100 % = GRATIS).
+  Al pasar la fecha se apaga sola. La mensualidad no cambia.
+- **Pago anual:** selector *Mensual | Anual* arriba de los planes. Anual = 12 meses con el descuento de Ajustes
+  (10 % al empezar), con el precio sin descuento tachado, lo que equivale al mes y cuánto ahorra.
+- **Panel → Ajustes:** *Descuento por pago anual (%)*. 0 = no se muestra el selector.
+- **Ficha del cliente:** *Forma de pago: Mensual / Anual*. Anual: la cuota sugerida es la del año, el pago adelanta
+  12 meses y el mensaje de cobro pide el monto anual. Conserva el descuento mientras siga anual.
+  El descuento es solo sobre el plan: el dominio propio se cobra completo (12 × la mensualidad del dominio).
+- **Contratar:** elige mensual o anual, y el total muestra la promoción de la instalación. Todo va en el WhatsApp.
+- **Dominio:** la página aclara que todos los planes incluyen la dirección `tunegocioenlineahn.com/tu-tienda` y que el
+  dominio propio .com es opcional (+ L 135/mes).
+- Archivos nuevos: `supabase/actualizacion-3.3.sql` (también al final de `vitrina.sql`), `lib/promos.ts`,
+  `components/panel/PeriodoPlanes.tsx`. Cambian: `app/page.tsx`, `components/panel/SolicitarPlan.tsx`,
+  `app/admin/planes/page.tsx`, `app/admin/ajustes/page.tsx`, `app/admin/acciones.ts`, `app/admin/clientes/[id]/page.tsx`,
+  `app/admin/clientes/nuevo/page.tsx`, `components/panel/FormularioCliente.tsx`, `components/panel/ListaClientes.tsx`,
+  `components/panel/SeccionTienda.tsx`, `lib/negocio.ts`, `lib/panel/filas.ts`, `lib/panel/datos.ts`,
+  `lib/panel/types.ts`, `lib/panel/demo.ts`, `package.json`.
+
 ## Novedades de la 3.2: comisionistas con carnet, precio de la App propia y paneles más rápidos
 
 **Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.2.sql`** (proyecto tu-negocio-en-linea).
