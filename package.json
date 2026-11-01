@@ -1,6 +1,6 @@
 {
   "name": "tu-negocio-en-linea-hn",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,12 +12,14 @@
     "@supabase/supabase-js": "2.117.3",
     "jspdf": "4.2.1",
     "next": "15.5.27",
+    "qrcode": "1.5.4",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "sharp": "0.35.5"
   },
   "devDependencies": {
     "@types/node": "22.18.0",
+    "@types/qrcode": "1.5.5",
     "@types/react": "19.1.12",
     "@types/react-dom": "19.1.9",
     "autoprefixer": "10.4.21",

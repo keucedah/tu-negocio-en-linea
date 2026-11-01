@@ -8,6 +8,33 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.2: comisionistas con carnet, precio de la App propia y paneles más rápidos
+
+**Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.2.sql`** (proyecto tu-negocio-en-linea).
+Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel). Si subes el código antes del SQL, el sitio
+sigue funcionando: solo la sección Comisionistas te pide ejecutar el SQL.
+
+- **Panel → Comisionistas:** agregar, editar, dar de baja o eliminar comisionistas con foto, nombre, identidad, dirección,
+  celular, zona y notas. El código se pone solo (V01, V02…).
+- **Carnet con QR:** botón *Imprimir carnet* (tamaño tarjeta, 85.6 × 54 mm, frente y reverso). Imprime con escala 100 %.
+- **Verificación:** el QR abre `/verificar/…` y dice *Comisionista autorizado*, *NO autorizado* (dado de baja) o *Carnet no
+  válido*. Solo muestra foto, nombre, código y zona; nunca identidad, dirección ni celular. Se lee al momento.
+- **Carnet perdido:** *Crear QR nuevo* en la ficha: el carnet anterior deja de ser válido.
+- **Página principal:** la tarjeta de instalación dice que la App Android propia cuesta aparte (pago único), y un aviso
+  dice que con cualquier plan la tienda aparece en la tienda oficial, pronto en Google Play y después en App Store.
+- **Ajustes:** nuevo precio *App Android propia* (L 3,000 al empezar). Sale en la página y en el total de *Contratar*.
+- **Más rápido:** la sesión y el permiso de administrador se revisan al mismo tiempo (antes uno tras otro), una sola vez por
+  página, y el middleware usa `getClaims`. La ficha del cliente y el panel de productos de cada tienda piden sus datos en
+  paralelo.
+- Nuevo paquete: `qrcode` (por eso cambia `package.json`).
+- Archivos nuevos: `supabase/actualizacion-3.2.sql` (también al final de `vitrina.sql`), `app/admin/acciones-comisionistas.ts`,
+  `app/admin/comisionistas/**`, `app/verificar/[token]/page.tsx`, `components/panel/Carnet.tsx`,
+  `components/panel/FormularioComisionista.tsx`, `components/panel/BotonImprimir.tsx`, `lib/panel/comisionistas.ts`, `lib/qr.ts`.
+  Cambian: `app/page.tsx`, `components/panel/SolicitarPlan.tsx`, `app/admin/ajustes/page.tsx`, `app/admin/acciones.ts`,
+  `app/admin/layout.tsx`, `components/panel/MenuAdmin.tsx`, `app/admin/clientes/[id]/page.tsx`, `app/[tienda]/admin/page.tsx`,
+  `lib/supabase/server.ts`, `middleware.ts`, `lib/panel/datos.ts`, `lib/panel/types.ts`, `lib/panel/demo.ts`, `lib/slug.ts`,
+  `next.config.mjs`, `package.json`.
+
 ## Novedades de la 3.1: "Ver tiendas" en el sitio oficial
 
 **Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.1.sql`** (necesita el de la 3.0).

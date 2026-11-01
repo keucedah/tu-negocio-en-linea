@@ -7,12 +7,13 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseConfigurado } from "@/lib/conf
 //   sitio.com/admin       → tu panel de clientes (sin sesión → /entrar)
 //   sitio.com/tiendas     → lista pública de las tiendas (3.1)
 //   sitio.com/mototaxi/…  → página personal de un mototaxista (enlace privado)
+//   sitio.com/verificar/… → verificación del carnet de un comisionista (QR, 3.2)
 //   sitio.com/ana/...     → tienda "ana" (sin sesión, /ana/admin → /ana/entrar)
 //   ana.com/...           → tienda "ana" por su dominio propio (se busca en tiendas.dominio)
 
 const HOSTS_SIN_DOMINIO = /(^localhost$)|(^127\.0\.0\.1$)|(\.vercel\.app$)/;
 // Primeras partes de la ruta que son de la plataforma, no de una tienda.
-const RUTAS_PLATAFORMA = new Set(["", "admin", "entrar", "api", "mototaxi", "privacidad", "terminos", "tiendas"]);
+const RUTAS_PLATAFORMA = new Set(["", "admin", "entrar", "api", "mototaxi", "privacidad", "terminos", "tiendas", "verificar"]);
 const MINUTOS_CACHE = 5;
 const dominios = new Map<string, { slug: string | null; hasta: number }>();
 
@@ -86,8 +87,10 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getUser();
-  if (data.user) return response;
+  // getClaims refresca la sesión igual que getUser, pero revisa el token sin viajar al servidor de Auth
+  // cuando el proyecto de Supabase usa llaves de firma nuevas (3.2).
+  const { data } = await supabase.auth.getClaims();
+  if (data?.claims?.sub) return response;
 
   const destino = zonaPanel
     ? primera === "admin" && "/entrar"
