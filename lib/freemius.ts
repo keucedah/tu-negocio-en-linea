@@ -12,6 +12,7 @@ import {
 import { crearClienteServicio } from "./supabase/servicio";
 import { sincronizarTienda } from "./panel/tiendas";
 import type { Cliente, Plan } from "./panel/types";
+import { PRODUCTOS_PRUEBA } from "./prueba";
 
 const API = "https://api.freemius.com/v1";
 
@@ -201,6 +202,8 @@ export async function sincronizarLicencia(licenseId: string | number, sesion?: C
     fs_actualizado: ahora,
     actualizado_en: ahora,
   };
+  // 3.4.1: al pagar, la tienda registrada sola deja el límite de prueba y usa el de su plan
+  if (vigente && cliente.registro_propio && cliente.limite_personalizado === PRODUCTOS_PRUEBA) cambios.limite_personalizado = null;
   const { data: actualizado, error } = await sb.from("clientes").update(cambios).eq("id", cliente.id).select("*").single<Cliente>();
   if (error) return { ok: false, mensaje: error.message };
 

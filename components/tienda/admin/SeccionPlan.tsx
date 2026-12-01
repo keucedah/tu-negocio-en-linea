@@ -24,6 +24,8 @@ export type EstadoPlan = {
   anual: boolean;
   conSuscripcion: boolean;
   instalacionPagada: boolean;
+  /** Registrada sola y sin pagar (3.4.1): fecha en que se borra y productos que puede cargar. */
+  prueba: { hasta: string; productos: number } | null;
 };
 
 type Props = {
@@ -137,6 +139,12 @@ export default function SeccionPlan({ tiendaId, correo, planes, estado, checkout
           </p>
         ) : (
           <p className="mt-1 text-sm text-gray-700">Todavía no tienes un plan. Elige uno para activar tu tienda.</p>
+        )}
+        {estado.prueba && (
+          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            Tu tienda <b>todavía no es pública</b>. Mientras tanto puedes cargar hasta {estado.prueba.productos} productos de prueba.
+            Si no pagas un plan antes del <b>{estado.prueba.hasta}</b>, la tienda y sus productos se borran.
+          </p>
         )}
         {estado.reembolsada && (
           <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">

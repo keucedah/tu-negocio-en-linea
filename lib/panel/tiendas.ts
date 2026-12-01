@@ -32,7 +32,7 @@ function datosControlados(cliente: Cliente, plan: Plan | undefined) {
   const dominio = cliente.con_dominio ? normalizarDominio(cliente.dominio) : "";
   return {
     activa: activa(cliente),
-    nombre_plan: (plan?.nombre ?? (cliente.limite_personalizado ? "Especial" : "")).slice(0, 40),
+    nombre_plan: (plan?.nombre ?? (cliente.registro_propio ? "de prueba" : cliente.limite_personalizado ? "Especial" : "")).slice(0, 40),
     limite_productos: limiteProductos(cliente, plan) ?? 2000,
     dominio: dominio || null,
     tipo_negocio_id: cliente.tipo_negocio_id,

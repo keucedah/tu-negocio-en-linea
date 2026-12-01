@@ -13,7 +13,13 @@ export async function iniciarSesion(_prev: string | null, formData: FormData): P
 
   const supabase = await crearClienteServidor();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return "Correo o contraseña incorrectos.";
+  if (error) {
+    // 3.4.1: cuentas creadas en /registro que todavía no confirman su correo
+    if (error.code === "email_not_confirmed" || /not confirmed/i.test(error.message)) {
+      return "Primero confirma tu correo: abre el enlace que te enviamos (revisa también la carpeta de spam).";
+    }
+    return "Correo o contraseña incorrectos.";
+  }
   redirect(`${await obtenerBase()}/admin`);
 }
 

@@ -8,11 +8,22 @@ import { PAISES } from "@/lib/telefono";
 import { sugerirSlug } from "@/lib/slug";
 
 export default function FormularioRegistro() {
-  const [error, accion, enviando] = useActionState(registrarse, null);
+  const [resultado, accion, enviando] = useActionState(registrarse, null);
   const [negocio, setNegocio] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTocado, setSlugTocado] = useState(false);
   const direccion = slugTocado ? slug : sugerirSlug(negocio);
+
+  if (resultado?.ok) {
+    return (
+      <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 text-center shadow-xl">
+        <Simbolo className="mx-auto h-12 w-12" />
+        <h1 className="text-xl font-bold">Revisa tu correo</h1>
+        <p className="text-gray-700">{resultado.mensaje}</p>
+        <Link href="/" className="block text-sm text-gray-500 hover:underline">Volver a la página principal</Link>
+      </div>
+    );
+  }
 
   return (
     <form action={accion} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
@@ -20,7 +31,7 @@ export default function FormularioRegistro() {
         <Simbolo className="h-12 w-12 shrink-0" />
         <div>
           <h1 className="text-xl font-bold">Crea tu tienda en línea</h1>
-          <p className="text-sm text-gray-500">Te registras, pagas tu primera mensualidad y tu tienda queda lista para configurar.</p>
+          <p className="text-sm text-gray-500">Te registras, confirmas tu correo y pagas tu plan. Tu tienda se publica al pagar.</p>
         </div>
       </div>
 
@@ -88,7 +99,7 @@ export default function FormularioRegistro() {
           <Link href="/privacidad" className="underline">política de privacidad</Link>.
         </span>
       </label>
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {resultado && !resultado.ok && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{resultado.mensaje}</p>}
       <button type="submit" disabled={enviando} className="boton-primario w-full">
         {enviando ? "Creando tu tienda…" : "Crear mi tienda y elegir plan"}
       </button>

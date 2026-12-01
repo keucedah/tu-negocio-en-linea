@@ -28,6 +28,7 @@ import { crearClienteServicio } from "@/lib/supabase/servicio";
 import { paramsSandbox } from "@/lib/freemius";
 import { enlaceWhatsApp, fechaCorta } from "@/lib/negocio";
 import type { Cliente, Plan } from "@/lib/panel/types";
+import { PRODUCTOS_PRUEBA, finPrueba } from "@/lib/prueba";
 
 // Página privada: no debe salir en Google
 export const metadata = { robots: { index: false, follow: false } };
@@ -83,6 +84,11 @@ async function datosPlan(tiendaId: number) {
     anual: Boolean(cliente?.pago_anual),
     conSuscripcion: Boolean(cliente?.fs_license_id),
     instalacionPagada: Boolean(cliente?.instalacion_pagada),
+    // 3.4.1: registrada sola y sin pagar todavía
+    prueba:
+      cliente?.registro_propio && !cliente.fs_license_id && cliente.creado_en
+        ? { hasta: fechaCorta(finPrueba(cliente.creado_en)), productos: PRODUCTOS_PRUEBA }
+        : null,
   };
   const texto = `Hola, tengo la tienda ${cliente?.negocio ?? ""} y me interesa el servicio "Te la terminamos".`;
   const whatsapp = ajustes ? enlaceWhatsApp(ajustes.codigo_pais, ajustes.celular, texto) : "";
@@ -167,7 +173,7 @@ export default async function Admin({
 
       {!fila.activa && (
         <p className="mb-4 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
-          Tu tienda está suspendida: los visitantes no ven el catálogo.{" "}
+          Tu tienda no es pública: los visitantes no ven el catálogo hasta que tu plan esté pagado.{" "}
           {freemiusConfigurado ? (
             <Link href={`${base}/admin?s=plan`} className="font-semibold underline">Activa o renueva tu plan aquí</Link>
           ) : (
