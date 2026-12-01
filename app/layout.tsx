@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITIO),
     title: `Catálogo digital para negocios en Honduras | ${a.nombre_negocio}`,
     description:
-      "Crea el catálogo digital de tu negocio en Honduras: tus productos con fotos, tus colores y tu logo, pedidos por WhatsApp, panel de administración y app Android.",
+      "Crea el catálogo digital de tu negocio en Honduras: tus productos con fotos, tus colores y tu logo, pedidos por WhatsApp y panel de administración.",
     icons: { icon: "/icono.svg" },
     openGraph: {
       type: "website",

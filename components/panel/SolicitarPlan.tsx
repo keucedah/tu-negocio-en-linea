@@ -26,8 +26,8 @@ type Props = {
   /** Dólares (3.4): instalación y dominio. 0 = mostrar en Lempiras. */
   usdInstalacion?: number;
   usdDominio?: number;
-  /** App Android propia con la marca de la tienda: pago único aparte (3.2). */
-  precioApp: number;
+  /** Ya no se usa (la App propia se quitó). Se deja para no romper llamadas viejas. */
+  precioApp?: number;
   /** Descuento (%) por pago anual; 0 = solo mensual (3.3). */
   descuentoAnual?: number;
   /** Fecha de hoy (AAAA-MM-DD) para saber si la promoción sigue vigente. */
@@ -45,13 +45,13 @@ const lps = (n: number) => "L " + n.toLocaleString("es-HN", { maximumFractionDig
 const precio = (usd: number | undefined, l: number) => (usd ? `${dolares(usd)} (aprox. ${lps(l)})` : lps(l));
 
 /** Botón "Contratar" que abre una ventana con los datos del cliente y envía la solicitud por WhatsApp (2.9). */
-export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalacion, precioDominio, usdInstalacion = 0, usdDominio = 0, precioApp, descuentoAnual = 0, hoy, planInicial, texto = "Contratar", className }: Props) {
+export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalacion, precioDominio, usdInstalacion = 0, usdDominio = 0, descuentoAnual = 0, hoy, planInicial, texto = "Contratar", className }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
   const [d, setD] = useState({
     nombre: "", negocio: "", rubro: "", direccion: "", celular: "",
-    plan: planInicial ?? planes[0]?.id ?? 0, app: false, dominio: false, pago: "Transferencia", nota: "", anual: false,
+    plan: planInicial ?? planes[0]?.id ?? 0, terminar: false, dominio: false, pago: "Transferencia", nota: "", anual: false,
   });
   const boton = useRef<HTMLButtonElement>(null);
   const cambiar = (c: Partial<typeof d>) => setD((v) => ({ ...v, ...c }));
@@ -102,9 +102,8 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
     anual
       ? `Plan: ${plan?.nombre ?? ""}, pago ANUAL (${precio(uPlanAnual, planAnual)}/año, ${descuentoAnual} % de descuento)`
       : `Plan: ${plan?.nombre ?? ""}, pago mensual (${precio(plan?.usd_mensual, plan?.precio_mensual ?? 0)}/mes)`,
-    `Instalación: ${promo ? `${precio(uInst, instalacion)} con promoción de ${promo.porcentaje} %` : precio(uInst, instalacion)}`,
+    `Te la terminamos: ${d.terminar ? `Sí (${promo ? `${precio(uInst, instalacion)} con promoción de ${promo.porcentaje} %` : precio(uInst, instalacion)}, pago único)` : "No, la configuro yo"}`,
     `Dominio propio .com: ${d.dominio ? `Sí (${precio(uDom, precioDominio)}/mes${anual ? `, ${precio(uDominioAnual, dominioAnual)}/año` : ""})` : "No (uso la dirección de la plataforma)"}`,
-    `App Android con mi marca y logo: ${d.app ? `Sí, la quiero (${lps(precioApp)}, pago único)` : "No por ahora"}`,
     `Forma de pago: ${d.pago}`,
     ...(d.nota.trim() ? ["", `Comentario: ${d.nota.trim()}`] : []),
   ].join("\n");
@@ -234,10 +233,15 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
 
                 <div className="space-y-2">
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 hover:bg-gray-50">
-                    <input type="checkbox" className="mt-1 h-5 w-5 accent-[#25D366]" checked={d.app} onChange={(e) => cambiar({ app: e.target.checked })} />
+                    <input type="checkbox" className="mt-1 h-5 w-5 accent-[#25D366]" checked={d.terminar} onChange={(e) => cambiar({ terminar: e.target.checked })} />
                     <span>
-                      <span className="block font-semibold">Quiero la App Android con mi marca y logo <span className="font-normal text-gray-500">(+{lps(precioApp)} pago único)</span></span>
-                      <span className="block text-xs text-gray-500">Costo adicional. Con cualquier plan tu tienda ya sale en la tienda oficial y en nuestra App.</span>
+                      <span className="block font-semibold">
+                        Quiero “Te la terminamos”{" "}
+                        <span className="font-normal text-gray-500">(+{instalacion === 0 ? "GRATIS" : precio(uInst, instalacion)} pago único)</span>
+                      </span>
+                      <span className="block text-xs text-gray-500">
+                        Configuramos tu tienda a tu gusto y cargamos tus primeros 100 productos, en reuniones virtuales.
+                      </span>
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 hover:bg-gray-50">
@@ -269,14 +273,16 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
 
                 <div className="rounded-xl bg-gray-50 p-3 text-sm">
                   {conUsd && <p className="mb-1 text-xs text-gray-500">Precios en dólares. Tu banco lo convierte a Lempiras con su tipo de cambio.</p>}
+                  {d.terminar && (
                   <div className="flex justify-between gap-2">
-                    <span>Instalación (pago único){promo && <span className="ml-1 rounded bg-yellow-200 px-1 text-xs font-bold text-yellow-900">-{promo.porcentaje} %</span>}</span>
+                    <span>Te la terminamos (pago único){promo && <span className="ml-1 rounded bg-yellow-200 px-1 text-xs font-bold text-yellow-900">-{promo.porcentaje} %</span>}</span>
                     <span className="text-right">
                       {promo && <s className="mr-1.5 text-gray-400">{uInst ? dolares(usdInstalacion) : lps(promo.antes)}</s>}
                       <b>{instalacion === 0 ? "GRATIS" : uInst ? dolares(uInst) : lps(instalacion)}</b>
                       {instalacion > 0 && uInst > 0 && <span className="block text-[11px] text-gray-500">aprox. {lps(instalacion)}</span>}
                     </span>
                   </div>
+                  )}
                   {anual ? (
                     <>
                       <div className="flex justify-between gap-2">
@@ -303,7 +309,6 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                       </span>
                     </div>
                   )}
-                  {d.app && <div className="flex justify-between"><span>App Android con tu marca (pago único)</span><b>{lps(precioApp)}</b></div>}
                 </div>
 
                 {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

@@ -34,7 +34,7 @@ const FUNCIONES = [
   { icono: IcoCarrito, titulo: "Carrito de pedidos", texto: "Tus clientes arman su lista con cantidades desde el celular." },
   { icono: IcoWhatsApp, titulo: "Pedidos por WhatsApp", texto: "El pedido te llega listo a tu WhatsApp con un solo toque." },
   { icono: IcoCategorias, titulo: "Categorías para tu rubro", texto: "Tu tienda empieza con las categorías de tu tipo de negocio." },
-  { icono: IcoCelular, titulo: "App Android con tu marca", texto: "Opcional: tu propia app con tu nombre y logo, aun sin internet. Tiene un costo adicional." },
+  { icono: IcoCelular, titulo: "En la App oficial", texto: "Tu tienda formará parte de la App oficial de la plataforma, junto a otros negocios. Próximamente." },
 ];
 
 const INSTALACION = [
@@ -86,7 +86,6 @@ export default async function Inicio() {
     // Dólares (3.4)
     usdInstalacion: PRECIOS_USD[Number(FREEMIUS_PLAN_INSTALACION)]?.unico ?? 0,
     usdDominio: USD_DOMINIO,
-    precioApp: ajustes.precio_app_propia,
   };
   // Con tres planes o más se resalta el del medio como recomendado
   // Precio en dólares de la instalación "Te la terminamos" (3.4)
@@ -100,7 +99,7 @@ export default async function Inicio() {
     name: ajustes.nombre_negocio,
     url: SITIO + "/",
     logo: SITIO + "/icono.svg",
-    description: "Catálogos digitales con pedidos por WhatsApp y app Android para negocios en Honduras.",
+    description: "Catálogos digitales con pedidos por WhatsApp para negocios en Honduras.",
     areaServed: "HN",
     ...(whatsapp && { contactPoint: { "@type": "ContactPoint", telephone: "+" + whatsapp, contactType: "sales", availableLanguage: "es" } }),
   };
@@ -143,7 +142,7 @@ export default async function Inicio() {
               Tu negocio <span className="block text-marca-400">en línea</span>
             </h1>
             <p className="mt-4 inline-block rounded-full bg-marca-500 px-4 py-1.5 text-sm font-bold sm:text-base">
-              Catálogo web + App Android + Panel de tu tienda
+              Catálogo web + Pedidos por WhatsApp + Panel de tu tienda
             </p>
             <p className="mt-5 text-lg text-gray-200">
               El catálogo digital para negocios en Honduras: muestra tus productos con tus colores, tu logo y tu banner. Tus clientes
@@ -226,7 +225,7 @@ export default async function Inicio() {
       <section id="planes" className="scroll-mt-16 bg-marino-900 py-16 text-white">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="text-center text-3xl font-black">Planes y precios</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-gray-300">Un solo pago de instalación y una mensualidad según la cantidad de productos.</p>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-gray-300">Una mensualidad según la cantidad de productos. Si quieres, te la terminamos con un pago único.</p>
           {usdInstalacion > 0 && (
             <p className="mx-auto mt-1 max-w-2xl text-center text-sm text-gray-400">
               Precios en dólares (USD). Pagas con tarjeta y tu banco lo convierte a Lempiras con su tipo de cambio: el monto en Lempiras es aproximado.
@@ -237,9 +236,10 @@ export default async function Inicio() {
             <div className="tarjeta-plan rounded-2xl bg-white p-6 text-gray-900">
               <div className="flex items-center gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-marino-800 text-white"><IcoEngrane /></span>
-                <h3 className="text-lg font-bold">Instalación y configuración</h3>
+                <h3 className="text-lg font-bold">Te la terminamos</h3>
               </div>
-              <p className="mt-4 inline-block rounded-full bg-yellow-300 px-3 py-1 text-sm font-bold">Pago único</p>
+              <p className="mt-4 inline-block rounded-full bg-yellow-300 px-3 py-1 text-sm font-bold">Opcional · pago único</p>
+              <p className="mt-2 text-sm text-gray-600">Si prefieres no configurarla tú, la dejamos lista en reuniones virtuales.</p>
               {usdInstalacion ? (
                 <>
                   <p className="mt-2 text-5xl font-black text-marino-900">{dolares(usdInstalacion)}</p>
@@ -265,11 +265,11 @@ export default async function Inicio() {
               <div className="mt-3 flex items-start gap-3 rounded-xl border-2 border-dashed border-marca-500 bg-marca-50 p-3">
                 <IcoCelular className="mt-0.5 h-6 w-6 shrink-0 text-marca-700" />
                 <div className="text-sm">
-                  <p className="font-bold text-gray-900">App Android propia con tu nombre y logo</p>
-                  <p className="text-2xl font-black text-marino-900">
-                    + {lempiras(ajustes.precio_app_propia)} <span className="text-xs font-semibold text-gray-600">pago único</span>
+                  <p className="font-bold text-gray-900">Tu tienda en nuestra App oficial</p>
+                  <p className="text-gray-700">
+                    Tu tienda formará parte del grupo de tiendas en línea que próximamente estará disponible en la App oficial de{" "}
+                    <b className="text-gray-900">{ajustes.nombre_negocio}</b>.
                   </p>
-                  <p className="text-xs text-gray-600">Costo adicional: no está incluida en la instalación ni en la mensualidad.</p>
                 </div>
               </div>
             </div>

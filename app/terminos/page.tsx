@@ -23,7 +23,7 @@ export default async function Terminos() {
 
       <h2>1. Qué es la plataforma</h2>
       <p>
-        {n} da a los negocios un catálogo en línea (tienda web y, si lo contratan, una App Android) para mostrar sus productos y recibir
+        {n} da a los negocios un catálogo en línea (tienda web) para mostrar sus productos y recibir
         pedidos por WhatsApp. También permite que los clientes pidan a un mototaxista de su municipio que recoja y lleve sus productos.
       </p>
       <p>
