@@ -5,8 +5,17 @@ import { createPortal } from "react-dom";
 import { enviarSolicitud } from "@/app/acciones";
 import { IcoWhatsApp } from "@/components/panel/Iconos";
 import { precioAnual, promoInstalacion, type DatosPromo } from "@/lib/promos";
+import { dolares, redondearUsd } from "@/lib/dolares";
 
-export type PlanResumen = { id: number; nombre: string; precio_mensual: number; limite_productos: number } & DatosPromo;
+export type PlanResumen = {
+  id: number;
+  nombre: string;
+  precio_mensual: number;
+  limite_productos: number;
+  /** Precio en dólares (3.4). Si falta, se muestra en Lempiras. */
+  usd_mensual?: number;
+  usd_anual?: number;
+} & DatosPromo;
 
 type Props = {
   planes: PlanResumen[];
@@ -14,6 +23,9 @@ type Props = {
   whatsapp: string;
   precioInstalacion: number;
   precioDominio: number;
+  /** Dólares (3.4): instalación y dominio. 0 = mostrar en Lempiras. */
+  usdInstalacion?: number;
+  usdDominio?: number;
   /** App Android propia con la marca de la tienda: pago único aparte (3.2). */
   precioApp: number;
   /** Descuento (%) por pago anual; 0 = solo mensual (3.3). */
@@ -29,9 +41,11 @@ type Props = {
 const PAGOS = ["Transferencia", "Depósito en agencia", "Efectivo"] as const;
 
 const lps = (n: number) => "L " + n.toLocaleString("es-HN", { maximumFractionDigits: 2 });
+/** "$15.90 (aprox. L 420)", o solo Lempiras si no hay precio en dólares. */
+const precio = (usd: number | undefined, l: number) => (usd ? `${dolares(usd)} (aprox. ${lps(l)})` : lps(l));
 
 /** Botón "Contratar" que abre una ventana con los datos del cliente y envía la solicitud por WhatsApp (2.9). */
-export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalacion, precioDominio, precioApp, descuentoAnual = 0, hoy, planInicial, texto = "Contratar", className }: Props) {
+export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalacion, precioDominio, usdInstalacion = 0, usdDominio = 0, precioApp, descuentoAnual = 0, hoy, planInicial, texto = "Contratar", className }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
@@ -69,6 +83,13 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
   const dominioAnual = d.dominio ? Math.round(precioDominio * 12) : 0;
   const promo = promoInstalacion(plan, precioInstalacion, hoy);
   const instalacion = promo?.ahora ?? precioInstalacion;
+  // Dólares (3.4): solo si el plan tiene su precio en dólares
+  const conUsd = Boolean(plan?.usd_mensual);
+  const uInst = conUsd && usdInstalacion ? redondearUsd(usdInstalacion * (promo ? 1 - promo.porcentaje / 100 : 1)) : 0;
+  const uDom = conUsd ? usdDominio : 0;
+  const uMensual = conUsd ? redondearUsd((plan?.usd_mensual ?? 0) + (d.dominio ? uDom : 0)) : 0;
+  const uPlanAnual = conUsd ? plan?.usd_anual ?? 0 : 0;
+  const uDominioAnual = d.dominio && uDom ? redondearUsd(uDom * 12) : 0;
 
   const mensaje = [
     "Hola, quiero contratar la tienda en línea para mi negocio.",
@@ -79,10 +100,10 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
     `Celular: ${d.celular.trim()}`,
     "",
     anual
-      ? `Plan: ${plan?.nombre ?? ""}, pago ANUAL (${lps(planAnual)}/año, ${descuentoAnual} % de descuento)`
-      : `Plan: ${plan?.nombre ?? ""}, pago mensual (${lps(plan?.precio_mensual ?? 0)}/mes)`,
-    `Instalación: ${promo ? `${lps(instalacion)} con promoción de ${promo.porcentaje} % (antes ${lps(promo.antes)})` : lps(instalacion)}`,
-    `Dominio propio .com: ${d.dominio ? `Sí (${lps(precioDominio)}/mes${anual ? `, ${lps(dominioAnual)}/año` : ""})` : "No (uso la dirección de la plataforma)"}`,
+      ? `Plan: ${plan?.nombre ?? ""}, pago ANUAL (${precio(uPlanAnual, planAnual)}/año, ${descuentoAnual} % de descuento)`
+      : `Plan: ${plan?.nombre ?? ""}, pago mensual (${precio(plan?.usd_mensual, plan?.precio_mensual ?? 0)}/mes)`,
+    `Instalación: ${promo ? `${precio(uInst, instalacion)} con promoción de ${promo.porcentaje} %` : precio(uInst, instalacion)}`,
+    `Dominio propio .com: ${d.dominio ? `Sí (${precio(uDom, precioDominio)}/mes${anual ? `, ${precio(uDominioAnual, dominioAnual)}/año` : ""})` : "No (uso la dirección de la plataforma)"}`,
     `App Android con mi marca y logo: ${d.app ? `Sí, la quiero (${lps(precioApp)}, pago único)` : "No por ahora"}`,
     `Forma de pago: ${d.pago}`,
     ...(d.nota.trim() ? ["", `Comentario: ${d.nota.trim()}`] : []),
@@ -188,9 +209,21 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                         <input type="radio" name="plan" className="sr-only" checked={d.plan === p.id} onChange={() => cambiar({ plan: p.id })} />
                         <span className="block font-bold">{p.nombre}</span>
                         {anual ? (
-                          <span className="block text-lg font-black">{lps(precioAnual(p.precio_mensual, descuentoAnual))}<span className="text-xs font-normal text-gray-500">/año</span></span>
+                          <>
+                            <span className="block text-lg font-black">
+                              {p.usd_anual ? dolares(p.usd_anual) : lps(precioAnual(p.precio_mensual, descuentoAnual))}
+                              <span className="text-xs font-normal text-gray-500">/año</span>
+                            </span>
+                            {p.usd_anual ? <span className="block text-[11px] text-gray-500">aprox. {lps(precioAnual(p.precio_mensual, descuentoAnual))}</span> : null}
+                          </>
                         ) : (
-                          <span className="block text-lg font-black">{lps(p.precio_mensual)}<span className="text-xs font-normal text-gray-500">/mes</span></span>
+                          <>
+                            <span className="block text-lg font-black">
+                              {p.usd_mensual ? dolares(p.usd_mensual) : lps(p.precio_mensual)}
+                              <span className="text-xs font-normal text-gray-500">/mes</span>
+                            </span>
+                            {p.usd_mensual ? <span className="block text-[11px] text-gray-500">aprox. {lps(p.precio_mensual)}</span> : null}
+                          </>
                         )}
                         {promoInstalacion(p, precioInstalacion, hoy) && <span className="mt-0.5 block rounded bg-yellow-200 px-1 text-[11px] font-bold text-yellow-900">Promo instalación</span>}
                         <span className="block text-xs text-gray-500">Hasta {p.limite_productos.toLocaleString("es-HN")} productos</span>
@@ -210,7 +243,7 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 hover:bg-gray-50">
                     <input type="checkbox" className="mt-1 h-5 w-5 accent-[#25D366]" checked={d.dominio} onChange={(e) => cambiar({ dominio: e.target.checked })} />
                     <span>
-                      <span className="block font-semibold">Quiero dominio propio .com <span className="font-normal text-gray-500">(+{lps(precioDominio)}/mes, opcional)</span></span>
+                      <span className="block font-semibold">Quiero dominio propio .com <span className="font-normal text-gray-500">(+{precio(uDom, precioDominio)}/mes, opcional)</span></span>
                       <span className="block text-xs text-gray-500">Sin él, tu tienda ya tiene su dirección en nuestra plataforma. Ejemplo de dominio propio: tunegocio.com</span>
                     </span>
                   </label>
@@ -235,23 +268,40 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                 </label>
 
                 <div className="rounded-xl bg-gray-50 p-3 text-sm">
+                  {conUsd && <p className="mb-1 text-xs text-gray-500">Precios en dólares. Tu banco lo convierte a Lempiras con su tipo de cambio.</p>}
                   <div className="flex justify-between gap-2">
                     <span>Instalación (pago único){promo && <span className="ml-1 rounded bg-yellow-200 px-1 text-xs font-bold text-yellow-900">-{promo.porcentaje} %</span>}</span>
                     <span className="text-right">
-                      {promo && <s className="mr-1.5 text-gray-400">{lps(promo.antes)}</s>}
-                      <b>{instalacion === 0 ? "GRATIS" : lps(instalacion)}</b>
+                      {promo && <s className="mr-1.5 text-gray-400">{uInst ? dolares(usdInstalacion) : lps(promo.antes)}</s>}
+                      <b>{instalacion === 0 ? "GRATIS" : uInst ? dolares(uInst) : lps(instalacion)}</b>
+                      {instalacion > 0 && uInst > 0 && <span className="block text-[11px] text-gray-500">aprox. {lps(instalacion)}</span>}
                     </span>
                   </div>
                   {anual ? (
                     <>
                       <div className="flex justify-between gap-2">
                         <span>Plan anual (-{descuentoAnual} %)</span>
-                        <span className="text-right"><s className="mr-1.5 text-gray-400">{lps((plan?.precio_mensual ?? 0) * 12)}</s><b>{lps(planAnual)}/año</b></span>
+                        <span className="text-right">
+                          <s className="mr-1.5 text-gray-400">{uPlanAnual ? dolares(redondearUsd((plan?.usd_mensual ?? 0) * 12)) : lps((plan?.precio_mensual ?? 0) * 12)}</s>
+                          <b>{uPlanAnual ? dolares(uPlanAnual) : lps(planAnual)}/año</b>
+                          {uPlanAnual > 0 && <span className="block text-[11px] text-gray-500">aprox. {lps(planAnual)}</span>}
+                        </span>
                       </div>
-                      {d.dominio && <div className="flex justify-between"><span>Dominio propio (12 meses)</span><b>{lps(dominioAnual)}/año</b></div>}
+                      {d.dominio && (
+                        <div className="flex justify-between">
+                          <span>Dominio propio (12 meses)</span>
+                          <b>{uDominioAnual ? dolares(uDominioAnual) : lps(dominioAnual)}/año</b>
+                        </div>
+                      )}
                     </>
                   ) : (
-                    <div className="flex justify-between"><span>Mensualidad{d.dominio ? " + dominio propio" : ""}</span><b>{lps(mensual)}/mes</b></div>
+                    <div className="flex justify-between gap-2">
+                      <span>Mensualidad{d.dominio ? " + dominio propio" : ""}</span>
+                      <span className="text-right">
+                        <b>{uMensual ? dolares(uMensual) : lps(mensual)}/mes</b>
+                        {uMensual > 0 && <span className="block text-[11px] text-gray-500">aprox. {lps(mensual)}</span>}
+                      </span>
+                    </div>
                   )}
                   {d.app && <div className="flex justify-between"><span>App Android con tu marca (pago único)</span><b>{lps(precioApp)}</b></div>}
                 </div>

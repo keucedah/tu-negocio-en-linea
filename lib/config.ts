@@ -36,12 +36,6 @@ export const FREEMIUS_PLAN_INSTALACION = (process.env.FREEMIUS_PLAN_INSTALACION 
 export const FREEMIUS_SANDBOX = (process.env.FREEMIUS_SANDBOX ?? "").trim() === "1";
 export const freemiusConfigurado = Boolean(FREEMIUS_PRODUCT_ID && FREEMIUS_PUBLIC_KEY && FREEMIUS_SECRET_KEY && FREEMIUS_API_TOKEN);
 
-/** Precios en dólares que se muestran en "Mi plan" (los mismos de Freemius > Planes). Clave: ID del plan en Freemius. */
-export const PRECIOS_USD: Record<number, { mensual: number; anual: number; unico?: number }> = {
-  83101: { mensual: 9.9, anual: 106.9 }, // Básico
-  83103: { mensual: 15.9, anual: 171.9 }, // Plus
-  83104: { mensual: 29.9, anual: 322.9 }, // Pro
-  83105: { mensual: 56.9, anual: 614.9 }, // Premium
-  83106: { mensual: 105.9, anual: 1143.9 }, // Ultimate
-  83107: { mensual: 0, anual: 0, unico: 94.9 }, // Te la terminamos (instalación)
-};
+
+// Precios en dólares: ver lib/dolares.ts
+export { PRECIOS_USD } from "./dolares";

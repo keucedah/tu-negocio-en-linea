@@ -18,10 +18,8 @@ import { COLOR_PLAN } from "@/lib/panel/colores";
 import { fechaCorta, hoy, lempiras } from "@/lib/negocio";
 import { formatearCelular, numeroWhatsApp } from "@/lib/telefono";
 import { SITIO } from "@/lib/seo";
-import { FREEMIUS_PLAN_INSTALACION, PRECIOS_USD } from "@/lib/config";
-
-/** "$15.90" (3.4: Freemius cobra en dólares). */
-const dolares = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { FREEMIUS_PLAN_INSTALACION } from "@/lib/config";
+import { PRECIOS_USD, USD_CARGA_EXTRA, USD_DOMINIO, dolares, redondearUsd } from "@/lib/dolares";
 
 export const revalidate = 60;
 
@@ -74,8 +72,10 @@ export default async function Inicio() {
   const algunaPromo = visibles.some((p) => promoInstalacion(p, ajustes.precio_instalacion, h));
   const dominioPlataforma = SITIO.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
   const contratar = {
-    planes: visibles.map(({ id, nombre, precio_mensual, limite_productos, promo_activa, promo_descuento, promo_hasta, promo_texto }) => ({
+    planes: visibles.map(({ id, nombre, precio_mensual, limite_productos, promo_activa, promo_descuento, promo_hasta, promo_texto, fs_plan_id }) => ({
       id, nombre, precio_mensual, limite_productos, promo_activa, promo_descuento, promo_hasta, promo_texto,
+      usd_mensual: fs_plan_id ? PRECIOS_USD[fs_plan_id]?.mensual : undefined,
+      usd_anual: fs_plan_id ? PRECIOS_USD[fs_plan_id]?.anual : undefined,
     })),
     descuentoAnual,
     hoy: h,
@@ -83,6 +83,9 @@ export default async function Inicio() {
     whatsapp,
     precioInstalacion: ajustes.precio_instalacion,
     precioDominio: ajustes.precio_dominio,
+    // Dólares (3.4)
+    usdInstalacion: PRECIOS_USD[Number(FREEMIUS_PLAN_INSTALACION)]?.unico ?? 0,
+    usdDominio: USD_DOMINIO,
     precioApp: ajustes.precio_app_propia,
   };
   // Con tres planes o más se resalta el del medio como recomendado
@@ -251,7 +254,8 @@ export default async function Inicio() {
                 ))}
               </ul>
               <p className="mt-4 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600">
-                ¿Más de 100 productos? Los adicionales tienen un costo de <b className="text-gray-800">{lempiras(ajustes.precio_carga_extra)} por cada 50</b>, con tus fotos y datos listos.
+                ¿Más de 100 productos? Los adicionales tienen un costo de{" "}
+                <b className="text-gray-800">{dolares(USD_CARGA_EXTRA)} por cada 50</b> (aprox. {lempiras(ajustes.precio_carga_extra)}), con tus fotos y datos listos.
               </p>
               {algunaPromo && (
                 <p className="mt-3 rounded-xl bg-yellow-100 px-3 py-2 text-sm font-semibold text-yellow-900">
@@ -341,8 +345,15 @@ export default async function Inicio() {
                             <div className="mt-3 rounded-xl border-2 border-yellow-300 bg-yellow-50 px-3 py-2 text-center">
                               <p className="text-[11px] font-black uppercase tracking-wide text-yellow-800">🎉 Promoción · -{promo.porcentaje} %</p>
                               <p className="text-sm">
-                                Instalación <s className="whitespace-nowrap text-gray-400">{lempiras(promo.antes)}</s>{" "}
-                                <b className="whitespace-nowrap text-lg text-marino-900">{promo.ahora === 0 ? "GRATIS" : lempiras(promo.ahora)}</b>
+                                Instalación{" "}
+                                <s className="whitespace-nowrap text-gray-400">{usdInstalacion ? dolares(usdInstalacion) : lempiras(promo.antes)}</s>{" "}
+                                <b className="whitespace-nowrap text-lg text-marino-900">
+                                  {promo.ahora === 0
+                                    ? "GRATIS"
+                                    : usdInstalacion
+                                      ? dolares(redondearUsd(usdInstalacion * (1 - promo.porcentaje / 100)))
+                                      : lempiras(promo.ahora)}
+                                </b>
                               </p>
                               {promo.texto && <p className="text-xs font-semibold text-yellow-900">{promo.texto}</p>}
                               {promo.hasta && <p className="text-xs text-gray-600">Válida hasta el {fechaCorta(promo.hasta)}</p>}
@@ -395,7 +406,9 @@ export default async function Inicio() {
                     <p className="mt-2 font-bold">
                       ¿Quieres tu propio .com? <span className="ml-1 rounded-full bg-purple-600 px-2 py-0.5 text-xs text-white">Opcional</span>
                     </p>
-                    <p className="text-2xl font-black">+{lempiras(ajustes.precio_dominio)} <span className="text-sm font-normal text-gray-500">/mes</span></p>
+                    <p className="text-2xl font-black">
+                      +{dolares(USD_DOMINIO)} <span className="text-sm font-normal text-gray-500">/mes · aprox. {lempiras(ajustes.precio_dominio)}</span>
+                    </p>
                     <p className="text-xs text-gray-600">Registro y gestión de tu dominio propio (por ejemplo: tunegocio.com).{descuentoAnual > 0 && " Sin descuento anual."}</p>
                   </div>
                 </div>
