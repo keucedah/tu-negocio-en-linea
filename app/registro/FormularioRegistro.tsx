@@ -13,6 +13,8 @@ export default function FormularioRegistro() {
   const [slug, setSlug] = useState("");
   const [slugTocado, setSlugTocado] = useState(false);
   const direccion = slugTocado ? slug : sugerirSlug(negocio);
+  // Si hubo un error, lo que ya escribió vuelve a aparecer (menos las contraseñas)
+  const v = resultado?.valores ?? {};
 
   if (resultado?.ok) {
     return (
@@ -26,7 +28,7 @@ export default function FormularioRegistro() {
   }
 
   return (
-    <form action={accion} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+    <form key={resultado?.mensaje ?? ""} action={accion} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
       <div className="flex items-center gap-3">
         <Simbolo className="h-12 w-12 shrink-0" />
         <div>
@@ -58,12 +60,12 @@ export default function FormularioRegistro() {
       </label>
       <label className="block">
         <span className="etiqueta">Tu nombre</span>
-        <input name="contacto" required maxLength={120} autoComplete="name" className="campo" />
+        <input name="contacto" defaultValue={v.contacto} required maxLength={120} autoComplete="name" className="campo" />
       </label>
       <div className="grid grid-cols-[110px_1fr] gap-2">
         <label className="block">
           <span className="etiqueta">País</span>
-          <select name="codigo_pais" defaultValue="504" className="campo">
+          <select name="codigo_pais" defaultValue={v.codigo_pais || "504"} className="campo">
             {PAISES.map((p) => (
               <option key={p.codigo} value={p.codigo}>
                 {p.nombre} +{p.codigo}
@@ -73,12 +75,12 @@ export default function FormularioRegistro() {
         </label>
         <label className="block">
           <span className="etiqueta">Celular (WhatsApp)</span>
-          <input name="celular" required inputMode="tel" autoComplete="tel-national" className="campo" />
+          <input name="celular" defaultValue={v.celular} required inputMode="tel" autoComplete="tel-national" className="campo" />
         </label>
       </div>
       <label className="block">
         <span className="etiqueta">Correo (con este correo entras y pagas)</span>
-        <input name="correo" type="email" required maxLength={120} autoComplete="email" className="campo" />
+        <input name="correo" type="email" defaultValue={v.correo} required maxLength={120} autoComplete="email" className="campo" />
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">

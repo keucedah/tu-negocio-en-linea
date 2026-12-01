@@ -95,7 +95,7 @@ export async function suspenderTienda(tiendaId: number | null): Promise<void> {
   await crearClienteServicio().from("tiendas").update({ activa: false }).eq("id", tiendaId);
 }
 
-async function buscarUsuario(sb: Servicio, correo: string) {
+export async function buscarUsuario(sb: Servicio, correo: string) {
   for (let page = 1; page <= 50; page++) {
     const { data, error } = await sb.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) return null;
@@ -201,4 +201,27 @@ export async function cambiarClaveDuenos(tiendaId: number, clave: string): Promi
     if (error) return "No se pudo cambiar la contraseña: " + error.message;
   }
   return null;
+}
+
+/**
+ * Borra la cuenta (usuario de Supabase Auth) si ya no administra ninguna tienda y no es administrador
+ * de la plataforma (3.4.1). Así el correo se puede volver a usar en /registro.
+ * @param menosTienda tienda que se está quitando (no cuenta como "otra tienda").
+ */
+export async function borrarCuentaSiHuerfana(userId: string, menosTienda?: number | null): Promise<boolean> {
+  if (!servicioConfigurado) return false;
+  const sb = crearClienteServicio();
+  const [{ data: propias }, { count: admin }] = await Promise.all([
+    sb.from("tienda_admins").select("tienda_id").eq("user_id", userId),
+    sb.from("panel_admins").select("user_id", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  if (admin) return false;
+  // Solo cuentan las tiendas que siguen teniendo cliente (las de clientes borrados quedan sin dueño)
+  const ids = (propias ?? []).map((p) => p.tienda_id).filter((t) => t !== menosTienda);
+  if (ids.length) {
+    const { count } = await sb.from("clientes").select("id", { count: "exact", head: true }).in("tienda_id", ids);
+    if (count) return false;
+  }
+  const { error } = await sb.auth.admin.deleteUser(userId);
+  return !error;
 }

@@ -9,7 +9,7 @@ import { obtenerAdminPanel } from "@/lib/supabase/server";
 import { supabaseConfigurado } from "@/lib/config";
 import { normalizarCelular } from "@/lib/telefono";
 import { hoy, sumarMeses } from "@/lib/negocio";
-import { cambiarClaveDuenos, crearTienda, faltaColumna, sincronizarTienda, suspenderTienda } from "@/lib/panel/tiendas";
+import { borrarCuentaSiHuerfana, cambiarClaveDuenos, crearTienda, faltaColumna, sincronizarTienda, suspenderTienda } from "@/lib/panel/tiendas";
 import type { Cliente, Plan } from "@/lib/panel/types";
 
 export type Resultado = { ok: boolean; mensaje: string } | null;
@@ -233,8 +233,13 @@ export async function eliminarCliente(id: number): Promise<Resultado> {
     const supabase = await exigirAdmin();
     const { data: c } = await supabase.from("clientes").select("tienda_id").eq("id", id).maybeSingle();
     await suspenderTienda(c?.tienda_id ?? null);
+    // 3.4.1: las cuentas de los dueños se borran (si no tienen otra tienda) para poder reusar el correo
+    const { data: duenos } = c?.tienda_id
+      ? await supabase.from("tienda_admins").select("user_id").eq("tienda_id", c.tienda_id)
+      : { data: [] as { user_id: string }[] };
     const { error } = await supabase.from("clientes").delete().eq("id", id);
     if (error) return { ok: false, mensaje: error.message };
+    for (const d of duenos ?? []) await borrarCuentaSiHuerfana(d.user_id, c?.tienda_id);
   } catch (e) {
     return err(e);
   }
