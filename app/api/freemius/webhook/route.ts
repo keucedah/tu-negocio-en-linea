@@ -32,6 +32,11 @@ function licenciaDelEvento(e: Evento): number | null {
   return null;
 }
 
+/** Al abrirla en el navegador: confirma que la dirección existe (no muestra datos). */
+export async function GET() {
+  return NextResponse.json({ ok: true, mensaje: "Webhook de Freemius activo. Solo acepta avisos de Freemius (POST)." });
+}
+
 export async function POST(request: Request) {
   if (!freemiusConfigurado || !servicioConfigurado) {
     return NextResponse.json({ ok: false, mensaje: "Freemius no está configurado" }, { status: 503 });
