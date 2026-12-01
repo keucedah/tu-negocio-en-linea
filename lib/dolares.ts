@@ -15,9 +15,9 @@ export const PRECIOS_USD: Record<number, { mensual: number; anual: number; unico
 export const PLAN_INSTALACION_USD = 83107;
 
 /** Dominio propio .com, por mes (se cobra aparte, no por Freemius). */
-export const USD_DOMINIO = 5.1;
+export const USD_DOMINIO = 5;
 /** Cada 50 productos adicionales cargados en la instalación (se cobra aparte). */
-export const USD_CARGA_EXTRA = 5.7;
+export const USD_CARGA_EXTRA = 6;
 
 /** "$1,143.90" */
 export const dolares = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
