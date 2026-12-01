@@ -22,7 +22,12 @@ import { cerrarSesion } from "@/app/acciones-entrar-tienda";
 import CierreInactividad from "@/components/CierreInactividad";
 import { obtenerAdminTienda } from "@/lib/supabase/server";
 import { POR_PAGINA_PANEL, aTienda, obtenerBase, obtenerFilaTienda, obtenerMedidasUsadas, obtenerPanelProductos } from "@/lib/tienda/datos";
-import { supabaseConfigurado } from "@/lib/config";
+import { FREEMIUS_PLAN_INSTALACION, FREEMIUS_PRODUCT_ID, FREEMIUS_PUBLIC_KEY, PRECIOS_USD, freemiusConfigurado, supabaseConfigurado } from "@/lib/config";
+import SeccionPlan, { type EstadoPlan, type PlanEnLinea } from "@/components/tienda/admin/SeccionPlan";
+import { crearClienteServicio } from "@/lib/supabase/servicio";
+import { paramsSandbox } from "@/lib/freemius";
+import { enlaceWhatsApp, fechaCorta } from "@/lib/negocio";
+import type { Cliente, Plan } from "@/lib/panel/types";
 
 // Página privada: no debe salir en Google
 export const metadata = { robots: { index: false, follow: false } };
@@ -34,6 +39,7 @@ const SECCIONES = [
   { id: "destacados", nombre: "Lo más vendido" },
   { id: "apariencia", nombre: "Apariencia" },
   { id: "tienda", nombre: "Datos y categorías" },
+  { id: "plan", nombre: "Mi plan" },
 ] as const;
 type Seccion = (typeof SECCIONES)[number]["id"];
 
@@ -47,6 +53,41 @@ function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode
 }
 
 const tarjeta = "rounded-2xl border bg-white p-5 shadow-sm";
+
+/** Datos de "Mi plan" (3.4). Se leen con la clave de servicio DESPUÉS de comprobar que es el dueño. */
+async function datosPlan(tiendaId: number) {
+  const sb = crearClienteServicio();
+  const [{ data: cliente }, { data: planes }, { data: ajustes }] = await Promise.all([
+    sb.from("clientes").select("*").eq("tienda_id", tiendaId).maybeSingle<Cliente>(),
+    sb.from("planes").select("*").eq("visible", true).not("fs_plan_id", "is", null).order("orden").returns<Plan[]>(),
+    sb.from("ajustes_negocio").select("codigo_pais, celular").eq("id", 1).maybeSingle<{ codigo_pais: string; celular: string }>(),
+  ]);
+  const enLinea: PlanEnLinea[] = (planes ?? [])
+    .filter((p) => p.fs_plan_id && PRECIOS_USD[p.fs_plan_id])
+    .map((p) => ({
+      id: p.id,
+      nombre: p.nombre,
+      limite: p.limite_productos,
+      fsPlanId: p.fs_plan_id!,
+      mensualUsd: PRECIOS_USD[p.fs_plan_id!].mensual,
+      anualUsd: PRECIOS_USD[p.fs_plan_id!].anual,
+    }));
+  const plan = (planes ?? []).find((p) => p.id === cliente?.plan_id);
+  const estado: EstadoPlan = {
+    planId: cliente?.plan_id ?? null,
+    nombrePlan: plan?.nombre ?? "",
+    activo: cliente?.estado === "activo" || cliente?.estado === "prueba",
+    vence: cliente?.fs_vence ? fechaCorta(cliente.fs_vence.slice(0, 10)) : cliente?.proximo_pago ? fechaCorta(cliente.proximo_pago) : null,
+    cancelada: Boolean(cliente?.fs_cancelada),
+    reembolsada: Boolean(cliente?.fs_reembolsada),
+    anual: Boolean(cliente?.pago_anual),
+    conSuscripcion: Boolean(cliente?.fs_license_id),
+    instalacionPagada: Boolean(cliente?.instalacion_pagada),
+  };
+  const texto = `Hola, tengo la tienda ${cliente?.negocio ?? ""} y me interesa el servicio "Te la terminamos".`;
+  const whatsapp = ajustes ? enlaceWhatsApp(ajustes.codigo_pais, ajustes.celular, texto) : "";
+  return { cliente, enLinea, estado, whatsapp };
+}
 
 export default async function Admin({
   params,
@@ -126,7 +167,12 @@ export default async function Admin({
 
       {!fila.activa && (
         <p className="mb-4 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
-          Tu tienda está suspendida: los visitantes no ven el catálogo. Comunícate con tu proveedor para reactivarla.
+          Tu tienda está suspendida: los visitantes no ven el catálogo.{" "}
+          {freemiusConfigurado ? (
+            <Link href={`${base}/admin?s=plan`} className="font-semibold underline">Activa o renueva tu plan aquí</Link>
+          ) : (
+            "Comunícate con tu proveedor para reactivarla."
+          )}
         </p>
       )}
 
@@ -260,6 +306,28 @@ export default async function Admin({
           />
         </section>
       )}
+
+      {seccion === "plan" &&
+        (!freemiusConfigurado ? (
+          <section className={`${tarjeta} max-w-3xl text-sm text-gray-600`}>El pago en línea todavía no está disponible. Escríbenos por WhatsApp.</section>
+        ) : (
+          await (async () => {
+            const d = await datosPlan(fila.id);
+            if (!d.cliente) {
+              return <section className={`${tarjeta} max-w-3xl text-sm text-gray-600`}>Tu tienda no tiene un plan asignado. Escríbenos por WhatsApp.</section>;
+            }
+            return (
+              <SeccionPlan
+                tiendaId={fila.id}
+                correo={user.email ?? d.cliente.correo}
+                planes={d.enLinea}
+                estado={d.estado}
+                checkout={{ productId: FREEMIUS_PRODUCT_ID, publicKey: FREEMIUS_PUBLIC_KEY, sandbox: paramsSandbox() }}
+                instalacion={{ fsPlanId: Number(FREEMIUS_PLAN_INSTALACION), usd: PRECIOS_USD[Number(FREEMIUS_PLAN_INSTALACION)]?.unico ?? 0, whatsapp: d.whatsapp }}
+              />
+            );
+          })()
+        ))}
 
       {seccion === "tienda" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

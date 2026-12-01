@@ -17,6 +17,8 @@ export type Plan = {
   promo_descuento?: number;
   promo_hasta?: string | null;
   promo_texto?: string;
+  /** Plan equivalente en Freemius (3.4). Vacío = no se vende en línea. */
+  fs_plan_id?: number | null;
 };
 
 export type Ajustes = {
@@ -74,6 +76,15 @@ export type Cliente = {
   ofrece_mototaxi: boolean;
   /** Paga el año completo con descuento (3.3). */
   pago_anual?: boolean;
+  /** Suscripción en Freemius (3.4). */
+  fs_user_id?: number | null;
+  fs_license_id?: number | null;
+  fs_plan_id?: number | null;
+  fs_vence?: string | null;
+  fs_cancelada?: boolean;
+  fs_reembolsada?: boolean;
+  fs_sandbox?: boolean;
+  registro_propio?: boolean;
   creado_en: string;
 };
 
