@@ -6,6 +6,7 @@ import { firmaValida, sincronizarLicencia } from "@/lib/freemius";
 import { freemiusConfigurado, servicioConfigurado } from "@/lib/config";
 import { crearClienteServicio } from "@/lib/supabase/servicio";
 import { refrescarCache } from "@/lib/cache";
+import { guardarPagoFreemius, type PagoFreemius } from "@/lib/pagos-freemius";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ type Evento = {
   data?: Record<string, unknown> | null;
   objects?: {
     license?: { id?: string | number } | null;
-    payment?: { license_id?: string | number } | null;
+    payment?: (PagoFreemius & { license_id?: string | number }) | null;
     subscription?: { license_id?: string | number } | null;
   } | null;
 };
@@ -66,6 +67,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
+  // 3.4.2: cada pago (cobro, reembolso, disputa) se guarda para "Pagos en línea" y los informes
+  let notaPago = "";
+  if (evento.objects?.payment?.id) {
+    const e = await guardarPagoFreemius(evento.objects.payment);
+    notaPago = e ? ` · Pago no guardado: ${e}` : " · Pago guardado";
+  }
+
   let resultado = "Sin licencia: nada que actualizar";
   let status = 200;
   if (licencia && evento.type !== "license.deleted") {
@@ -91,6 +99,6 @@ export async function POST(request: Request) {
     resultado = c ? "Licencia borrada: tienda suspendida" : "Licencia borrada (sin cliente)";
   }
 
-  await sb.from("freemius_eventos").insert({ ...fila, resultado: resultado.slice(0, 500) });
+  await sb.from("freemius_eventos").insert({ ...fila, resultado: (resultado + notaPago).slice(0, 500) });
   return NextResponse.json({ ok: status === 200 }, { status });
 }

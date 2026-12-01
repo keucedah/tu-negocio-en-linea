@@ -5,6 +5,7 @@ import { obtenerAjustes, obtenerClientes, obtenerPlanes } from "@/lib/panel/dato
 import { precioAnual, promoInstalacion } from "@/lib/promos";
 import { COLOR_PLAN, NOMBRE_COLOR } from "@/lib/panel/colores";
 import { fechaCorta, hoy, lempiras } from "@/lib/negocio";
+import { PRECIOS_USD, dolares } from "@/lib/dolares";
 import type { ColorPlan, Plan } from "@/lib/panel/types";
 
 function CamposPlan({ plan, instalacion }: { plan?: Plan; instalacion: number }) {
@@ -107,6 +108,14 @@ export default async function Planes() {
                 <div>
                   <h2 className="text-lg font-bold">{p.nombre} {!p.visible && <span className="text-xs font-normal text-gray-500">(oculto)</span>}</h2>
                   <p className="text-sm text-gray-500">{lempiras(p.precio_mensual)}/mes · {p.limite_productos.toLocaleString("es-HN")} productos · {usan} cliente(s) · {p.con_publicidad ? "con publicidad" : "sin publicidad"}</p>
+                  {(() => {
+                    const usd = p.fs_plan_id ? PRECIOS_USD[p.fs_plan_id] : undefined;
+                    return usd ? (
+                      <p className="text-sm font-semibold text-green-700">En línea (Freemius): {dolares(usd.mensual)}/mes · {dolares(usd.anual)}/año</p>
+                    ) : (
+                      <p className="text-xs text-gray-500">No se vende en línea (sin plan de Freemius)</p>
+                    );
+                  })()}
                   {ajustes.descuento_anual > 0 && (
                     <p className="text-sm text-gray-500">Anual: {lempiras(precioAnual(p.precio_mensual, ajustes.descuento_anual))} (-{ajustes.descuento_anual} %)</p>
                   )}

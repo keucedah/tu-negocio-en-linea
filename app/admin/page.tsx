@@ -3,10 +3,16 @@ import ListaClientes from "@/components/panel/ListaClientes";
 import { obtenerAjustes, obtenerClientes, obtenerPagos, obtenerPlanes, obtenerTipos } from "@/lib/panel/datos";
 import { aFila } from "@/lib/panel/filas";
 import { cuotaMensual, estadoCobro, hoy, lempiras } from "@/lib/negocio";
+import { dolares } from "@/lib/dolares";
+import { resumirPagos } from "@/lib/pagos-freemius";
+import { leerFiltrosInforme, pagosDelInforme } from "@/lib/panel/informe-freemius";
 
 export default async function Clientes({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const { filtro } = await searchParams;
-  const [clientes, planes, ajustes, pagos, tipos] = await Promise.all([obtenerClientes(), obtenerPlanes(), obtenerAjustes(), obtenerPagos(), obtenerTipos()]);
+  const [clientes, planes, ajustes, pagos, tipos, enLinea] = await Promise.all([
+    obtenerClientes(), obtenerPlanes(), obtenerAjustes(), obtenerPagos(), obtenerTipos(), pagosDelInforme(leerFiltrosInforme({})),
+  ]);
+  const netoEnLinea = resumirPagos(enLinea?.pagos ?? []).neto;
 
   const vigentes = clientes.filter((c) => c.estado === "activo" || c.estado === "prueba");
   const cobros = clientes.map((c) => estadoCobro(c, ajustes.dias_aviso).estado);
@@ -21,11 +27,12 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
     { titulo: "Pagos vencidos", valor: String(cobros.filter((e) => e === "vencido").length), nota: "Cobrar hoy", clase: "text-red-600", href: "/admin?filtro=vencido" },
     { titulo: "Por vencer", valor: String(cobros.filter((e) => e === "por_vencer").length), nota: `Próximos ${ajustes.dias_aviso} días`, clase: "text-yellow-600", href: "/admin?filtro=por_vencer" },
     { titulo: "Cobrado este mes", valor: lempiras(cobradoMes), nota: `Esperado al mes: ${lempiras(mensualEsperado)}`, href: "/admin/pagos" },
+    { titulo: "En línea este mes", valor: dolares(netoEnLinea), nota: "Neto en dólares (Freemius)", clase: "text-green-700", href: "/admin/pagos-en-linea" },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {tarjetas.map((t) => (
           <Link key={t.titulo} href={t.href} className="tarjeta block hover:ring-2 hover:ring-marca-100">
             <p className="text-sm text-gray-500">{t.titulo}</p>

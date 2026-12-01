@@ -17,12 +17,15 @@ import {
 import { formatearCelular, numeroWhatsApp } from "@/lib/telefono";
 import { instalacionDelPlan } from "@/lib/promos";
 import { nombreMunicipio, obtenerUbicaciones } from "@/lib/panel/ubicaciones";
+import { PRECIOS_USD, dolares } from "@/lib/dolares";
+import { CICLO, fechaHn, pagosFsDelCliente } from "@/lib/panel/informe-freemius";
+import { NOMBRE_TIPO, TIPOS_DEVOLUCION } from "@/lib/pagos-freemius";
 
 export default async function FichaCliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string; error_tienda?: string }> }) {
   const [{ id }, { nuevo, error_tienda }] = await Promise.all([params, searchParams]);
   // Todo al mismo tiempo (3.2): el id ya viene en la dirección
-  const [cliente, planes, ajustes, pagos, tipos, ubicaciones] = await Promise.all([
-    obtenerCliente(Number(id)), obtenerPlanes(), obtenerAjustes(), obtenerPagos(Number(id)), obtenerTipos(), obtenerUbicaciones(),
+  const [cliente, planes, ajustes, pagos, tipos, ubicaciones, pagosFs] = await Promise.all([
+    obtenerCliente(Number(id)), obtenerPlanes(), obtenerAjustes(), obtenerPagos(Number(id)), obtenerTipos(), obtenerUbicaciones(), pagosFsDelCliente(Number(id)),
   ]);
   if (!cliente) notFound();
   const tipo = nombreTipo(cliente, tipos);
@@ -52,6 +55,10 @@ export default async function FichaCliente({ params, searchParams }: { params: P
       : []),
   ];
   const total = pagos.reduce((s, p) => s + p.monto, 0);
+  // Suscripción en línea (3.4.2)
+  const usd = cliente.fs_plan_id ? PRECIOS_USD[cliente.fs_plan_id] : undefined;
+  const planFs = planes.find((p) => p.fs_plan_id === cliente.fs_plan_id);
+  const totalFs = pagosFs.filter((p) => !p.sandbox).reduce((s, p) => s + (p.tipo === "payment" ? p.monto : TIPOS_DEVOLUCION.has(p.tipo) ? -p.monto : 0), 0);
 
   return (
     <div className="space-y-6">
@@ -117,6 +124,43 @@ export default async function FichaCliente({ params, searchParams }: { params: P
               </select>
             </Formulario>
           </section>
+
+          {/* Suscripción en línea (Freemius) */}
+          {(cliente.fs_license_id || pagosFs.length > 0) && (
+            <section className="tarjeta">
+              <h2 className="mb-3 text-lg font-bold">Suscripción en línea (Freemius)</h2>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div><dt className="text-gray-500">Plan</dt><dd className="font-semibold">{planFs?.nombre ?? (cliente.fs_plan_id ? `Plan ${cliente.fs_plan_id}` : "—")}</dd></div>
+                <div>
+                  <dt className="text-gray-500">Precio</dt>
+                  <dd className="font-semibold">{usd ? (cliente.pago_anual ? `${dolares(usd.anual)}/año` : `${dolares(usd.mensual)}/mes`) : "—"}</dd>
+                </div>
+                <div><dt className="text-gray-500">Vence / se renueva</dt><dd className="font-semibold">{cliente.fs_vence ? fechaCorta(cliente.fs_vence.slice(0, 10)) : "—"}</dd></div>
+                <div>
+                  <dt className="text-gray-500">Estado</dt>
+                  <dd className="font-semibold">
+                    {cliente.fs_reembolsada ? <span className="text-red-700">Reembolsada (sin acceso)</span> : cliente.fs_cancelada ? <span className="text-orange-700">Cancelada (no se renueva)</span> : <span className="text-green-700">Al día</span>}
+                  </dd>
+                </div>
+                <div><dt className="text-gray-500">Licencia</dt><dd className="font-mono">{cliente.fs_license_id ?? "—"}{cliente.fs_sandbox ? " (prueba)" : ""}</dd></div>
+                <div><dt className="text-gray-500">Neto pagado en línea</dt><dd className="font-semibold">{dolares(totalFs)}</dd></div>
+              </dl>
+              {pagosFs.length > 0 && (
+                <ul className="mt-4 divide-y border-t text-sm">
+                  {pagosFs.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <span>
+                        <b className={TIPOS_DEVOLUCION.has(p.tipo) ? "text-red-700" : ""}>{TIPOS_DEVOLUCION.has(p.tipo) ? "-" : ""}{dolares(p.monto)}</b> · {NOMBRE_TIPO[p.tipo] ?? p.tipo}
+                        {p.ciclo != null ? ` · ${CICLO[String(p.ciclo)] ?? ""}` : ""}{p.renovacion ? " · renovación" : ""}{p.sandbox ? " · prueba" : ""}
+                      </span>
+                      <span className="text-xs text-gray-500">{fechaHn(p.fecha)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link href="/admin/pagos-en-linea" className="mt-3 inline-block text-sm font-semibold text-marca-700 hover:underline">Ver todos los pagos en línea →</Link>
+            </section>
+          )}
 
           {/* WhatsApp */}
           <section className="tarjeta">

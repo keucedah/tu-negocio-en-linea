@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const ENLACES = [
   { href: "/admin", texto: "Clientes" },
   { href: "/admin/pagos", texto: "Pagos" },
+  { href: "/admin/pagos-en-linea", texto: "Pagos en línea" },
   { href: "/admin/mototaxistas", texto: "Mototaxistas" },
   { href: "/admin/comisionistas", texto: "Comisionistas" },
   { href: "/admin/anuncios", texto: "Anuncios" },
@@ -21,7 +22,7 @@ export default function MenuAdmin({ pendientes }: { pendientes: number }) {
   return (
     <nav className="flex gap-1 overflow-x-auto">
       {ENLACES.map((e) => {
-        const activo = e.href === "/admin" ? ruta === "/admin" || ruta.startsWith("/admin/clientes") : ruta.startsWith(e.href);
+        const activo = e.href === "/admin" ? ruta === "/admin" || ruta.startsWith("/admin/clientes") : ruta === e.href || ruta.startsWith(e.href + "/");
         return (
           <Link
             key={e.href}
