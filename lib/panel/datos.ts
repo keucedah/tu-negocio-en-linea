@@ -43,6 +43,7 @@ const aPlan = (p: Plan): Plan => ({
 const COLUMNAS_PLAN = "id, nombre, subtitulo, precio_mensual, limite_productos, caracteristicas, color, orden, visible";
 const COLUMNAS_PLAN_25 = COLUMNAS_PLAN + ", con_publicidad";
 const COLUMNAS_PLAN_33 = COLUMNAS_PLAN_25 + ", promo_activa, promo_descuento, promo_hasta, promo_texto";
+const COLUMNAS_PLAN_34 = COLUMNAS_PLAN_33 + ", fs_plan_id";
 
 // Ajustes, planes visibles y tipos de negocio son públicos: se leen sin sesión y se guardan en caché.
 const opcionesCache = { tags: [TAG_PLATAFORMA], revalidate: SEGUNDOS_CACHE };
@@ -82,12 +83,12 @@ const planesVisibles = unstable_cache(
   async (): Promise<Plan[]> => {
     const { data, error } = await conRespaldo<Plan[]>(
       (c) => crearClientePublico().from("planes").select(c).eq("visible", true).order("orden").order("id"),
-      [COLUMNAS_PLAN_33, COLUMNAS_PLAN_25, COLUMNAS_PLAN],
+      [COLUMNAS_PLAN_34, COLUMNAS_PLAN_33, COLUMNAS_PLAN_25, COLUMNAS_PLAN],
     );
     if (error) throw error;
     return (data ?? []).map(aPlan);
   },
-  ["planes-visibles"],
+  ["planes-visibles-34"],
   opcionesCache,
 );
 
@@ -102,7 +103,7 @@ export const obtenerPlanes = cache(async (): Promise<Plan[]> => {
   const supabase = await crearClienteServidor();
   const { data, error } = await conRespaldo<Plan[]>(
     (c) => supabase.from("planes").select(c).order("orden").order("id"),
-    [COLUMNAS_PLAN_33, COLUMNAS_PLAN_25, COLUMNAS_PLAN],
+    [COLUMNAS_PLAN_34, COLUMNAS_PLAN_33, COLUMNAS_PLAN_25, COLUMNAS_PLAN],
   );
   if (error) throw error;
   return (data ?? []).map(aPlan);

@@ -18,6 +18,10 @@ import { COLOR_PLAN } from "@/lib/panel/colores";
 import { fechaCorta, hoy, lempiras } from "@/lib/negocio";
 import { formatearCelular, numeroWhatsApp } from "@/lib/telefono";
 import { SITIO } from "@/lib/seo";
+import { FREEMIUS_PLAN_INSTALACION, PRECIOS_USD } from "@/lib/config";
+
+/** "$15.90" (3.4: Freemius cobra en dólares). */
+const dolares = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const revalidate = 60;
 
@@ -82,6 +86,8 @@ export default async function Inicio() {
     precioApp: ajustes.precio_app_propia,
   };
   // Con tres planes o más se resalta el del medio como recomendado
+  // Precio en dólares de la instalación "Te la terminamos" (3.4)
+  const usdInstalacion = PRECIOS_USD[Number(FREEMIUS_PLAN_INSTALACION)]?.unico ?? 0;
   const recomendado = visibles.length >= 3 ? visibles[Math.floor((visibles.length - 1) / 2)].id : null;
 
   // Datos para Google: quién es el negocio y cómo contactarlo
@@ -218,6 +224,11 @@ export default async function Inicio() {
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="text-center text-3xl font-black">Planes y precios</h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-gray-300">Un solo pago de instalación y una mensualidad según la cantidad de productos.</p>
+          {usdInstalacion > 0 && (
+            <p className="mx-auto mt-1 max-w-2xl text-center text-sm text-gray-400">
+              Precios en dólares (USD). Pagas con tarjeta y tu banco lo convierte a Lempiras con su tipo de cambio: el monto en Lempiras es aproximado.
+            </p>
+          )}
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_2fr]">
             <div className="tarjeta-plan rounded-2xl bg-white p-6 text-gray-900">
@@ -226,7 +237,14 @@ export default async function Inicio() {
                 <h3 className="text-lg font-bold">Instalación y configuración</h3>
               </div>
               <p className="mt-4 inline-block rounded-full bg-yellow-300 px-3 py-1 text-sm font-bold">Pago único</p>
-              <p className="mt-2 text-5xl font-black text-marino-900">{lempiras(ajustes.precio_instalacion)}</p>
+              {usdInstalacion ? (
+                <>
+                  <p className="mt-2 text-5xl font-black text-marino-900">{dolares(usdInstalacion)}</p>
+                  <p className="text-sm text-gray-500">aprox. {lempiras(ajustes.precio_instalacion)}</p>
+                </>
+              ) : (
+                <p className="mt-2 text-5xl font-black text-marino-900">{lempiras(ajustes.precio_instalacion)}</p>
+              )}
               <ul className="mt-5 space-y-2">
                 {INSTALACION.map((t) => (
                   <li key={t} className="flex items-start gap-2 text-sm"><IcoCheck className="mt-0.5 h-5 w-5 shrink-0" />{t}</li>
@@ -277,11 +295,36 @@ export default async function Inicio() {
                         {p.subtitulo && <p className="text-xs opacity-90">{p.subtitulo}</p>}
                       </div>
                       <div className="p-4">
-                        <div className="group-data-[ver=anual]:hidden">
-                          <p className="text-center text-4xl font-black">{lempiras(p.precio_mensual)}</p>
-                          <p className="text-center text-sm text-gray-500">/mes</p>
-                        </div>
-                        {descuentoAnual > 0 && (
+                        {(() => {
+                          const u = p.fs_plan_id ? PRECIOS_USD[p.fs_plan_id] : undefined;
+                          if (!u) return null;
+                          return (
+                            <>
+                              <div className="text-center group-data-[ver=anual]:hidden">
+                                <p className="text-4xl font-black">{dolares(u.mensual)}</p>
+                                <p className="text-sm text-gray-500">/mes · aprox. {lempiras(p.precio_mensual)}</p>
+                              </div>
+                              {descuentoAnual > 0 && u.anual > 0 && (
+                                <div className="hidden text-center group-data-[ver=anual]:block">
+                                  <p className="text-sm text-gray-400 line-through">{dolares(u.mensual * 12)}</p>
+                                  <p className="text-4xl font-black">{dolares(u.anual)}</p>
+                                  <p className="text-sm text-gray-500">/año · equivale a {dolares(Math.round((u.anual / 12) * 100) / 100)}/mes</p>
+                                  <p className="text-xs text-gray-500">aprox. {lempiras(precioAnual(p.precio_mensual, descuentoAnual))}</p>
+                                  <p className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-800">
+                                    Ahorras {dolares(Math.round((u.mensual * 12 - u.anual) * 100) / 100)} al año
+                                  </p>
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
+                        {!(p.fs_plan_id && PRECIOS_USD[p.fs_plan_id]) && (
+                          <div className="group-data-[ver=anual]:hidden">
+                            <p className="text-center text-4xl font-black">{lempiras(p.precio_mensual)}</p>
+                            <p className="text-center text-sm text-gray-500">/mes</p>
+                          </div>
+                        )}
+                        {descuentoAnual > 0 && !(p.fs_plan_id && PRECIOS_USD[p.fs_plan_id]) && (
                           <div className="hidden text-center group-data-[ver=anual]:block">
                             <p className="text-sm text-gray-400 line-through">{lempiras(p.precio_mensual * 12)}</p>
                             <p className="text-4xl font-black">{lempiras(precioAnual(p.precio_mensual, descuentoAnual))}</p>
