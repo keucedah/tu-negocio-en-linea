@@ -130,7 +130,7 @@ create table if not exists public.ajustes_negocio (
   eslogan text not null default 'Plataforma SaaS de catálogos en línea' check (char_length(eslogan) <= 80),
   codigo_pais text not null default '504' check (codigo_pais ~ '^[0-9]{1,4}$'),
   celular text not null default '88839869' check (celular ~ '^[0-9]{0,14}$'),
-  correo text not null default 'kenrakasth2009@gmail.com' check (char_length(correo) <= 120),
+  correo text not null default 'contacto@tunegocioenlineahn.com' check (char_length(correo) <= 120),
   direccion text not null default 'Barrio El Calvario, Langue, Valle, Honduras' check (char_length(direccion) <= 200),
   precio_instalacion numeric(10, 2) not null default 2500 check (precio_instalacion >= 0),
   precio_dominio numeric(10, 2) not null default 135 check (precio_dominio >= 0),

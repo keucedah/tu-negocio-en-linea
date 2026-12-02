@@ -15,7 +15,7 @@ export const ajustesDemo: Ajustes = {
   eslogan: "Plataforma SaaS de catálogos en línea",
   codigo_pais: "504",
   celular: "88839869",
-  correo: "kenrakasth2009@gmail.com",
+  correo: "contacto@tunegocioenlineahn.com",
   direccion: "Barrio El Calvario, Langue, Valle, Honduras",
   precio_instalacion: 2500,
   precio_dominio: 135,
