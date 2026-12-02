@@ -7,6 +7,7 @@ import { precioAnual, promoInstalacion } from "@/lib/promos";
 import Celular from "@/components/panel/Celular";
 import CelularAnimado from "@/components/panel/CelularAnimado";
 import Revelar from "@/components/Revelar";
+import CorreoCopiable from "@/components/CorreoCopiable";
 import Anuncios from "@/components/tienda/Anuncios";
 import { obtenerAnunciosInicio } from "@/lib/anuncios";
 import Marca, { Simbolo } from "@/components/Marca";
@@ -450,7 +451,7 @@ export default async function Inicio() {
               {ajustes.correo && (
                 <li className="flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-marca-100 text-marca-700"><IcoCorreo className="h-5 w-5" /></span>
-                  <a href={`mailto:${ajustes.correo}`} className="break-all hover:underline">{ajustes.correo}</a>
+                  <CorreoCopiable correo={ajustes.correo} className="break-all hover:underline" />
                 </li>
               )}
             </ul>

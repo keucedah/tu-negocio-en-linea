@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Simbolo } from "@/components/Marca";
 import type { Ajustes } from "@/lib/panel/types";
 import { formatearCelular } from "@/lib/telefono";
+import CorreoCopiable from "@/components/CorreoCopiable";
 
 /** Fecha de la última revisión de las políticas (2.6.1). */
 export const FECHA_POLITICAS = "2 de diciembre de 2026";
@@ -43,7 +44,7 @@ export function Contacto({ ajustes }: { ajustes: Ajustes }) {
       <li><b>{ajustes.nombre_negocio}</b></li>
       {ajustes.direccion && <li>Dirección: {ajustes.direccion}</li>}
       {celular && <li>WhatsApp: {celular}</li>}
-      {ajustes.correo && <li>Correo: {ajustes.correo}</li>}
+      {ajustes.correo && <li>Correo: <CorreoCopiable correo={ajustes.correo} className="underline" /></li>}
     </ul>
   );
 }
