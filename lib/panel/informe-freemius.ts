@@ -1,6 +1,7 @@
 // Lectura de pagos en línea para la página del panel y el CSV (3.4.2). Solo servidor.
 import { obtenerAdminPanel } from "../supabase/server";
 import { hoy } from "../negocio";
+import { FREEMIUS_SANDBOX } from "../config";
 import type { FilaPagoFs } from "../pagos-freemius";
 
 export type FiltrosInforme = { desde: string; hasta: string; plan: string; pruebas: boolean };
@@ -14,7 +15,8 @@ export function leerFiltrosInforme(sp: Record<string, string | undefined>): Filt
     desde: fecha(sp.desde, h.slice(0, 8) + "01"),
     hasta: fecha(sp.hasta, h),
     plan: /^\d+$/.test(sp.plan ?? "") ? String(sp.plan) : "",
-    pruebas: sp.pruebas === "1",
+    // En modo prueba (FREEMIUS_SANDBOX=1) la casilla viene marcada; "f=1" indica que el formulario ya se envió.
+    pruebas: sp.f === "1" ? sp.pruebas === "1" : sp.pruebas === "1" || FREEMIUS_SANDBOX,
   };
 }
 

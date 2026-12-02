@@ -52,7 +52,7 @@ export default async function PagosEnLinea({ searchParams }: { searchParams: Pro
     porMes.set(m, [...(porMes.get(m) ?? []), p]);
   }
 
-  const qs = new URLSearchParams({ desde: f.desde, hasta: f.hasta, ...(f.plan ? { plan: f.plan } : {}), ...(f.pruebas ? { pruebas: "1" } : {}) });
+  const qs = new URLSearchParams({ f: "1", desde: f.desde, hasta: f.hasta, ...(f.plan ? { plan: f.plan } : {}), ...(f.pruebas ? { pruebas: "1" } : {}) });
 
   return (
     <div className="space-y-6">
@@ -77,6 +77,7 @@ export default async function PagosEnLinea({ searchParams }: { searchParams: Pro
       )}
 
       <form className="tarjeta grid gap-3 sm:grid-cols-5 print:hidden" action="/admin/pagos-en-linea">
+        <input type="hidden" name="f" value="1" />
         <label className="block">
           <span className="etiqueta">Desde</span>
           <input type="date" name="desde" defaultValue={f.desde} className="campo" />
@@ -106,7 +107,7 @@ export default async function PagosEnLinea({ searchParams }: { searchParams: Pro
       {ocultos > 0 && (
         <p className="tarjeta bg-blue-50 text-sm text-blue-900 print:hidden">
           Hay <b>{ocultos}</b> pago(s) de prueba (sandbox) en estas fechas que no se cuentan.{" "}
-          <Link href={`/admin/pagos-en-linea?${new URLSearchParams({ desde: f.desde, hasta: f.hasta, ...(f.plan ? { plan: f.plan } : {}), pruebas: "1" })}`} className="font-semibold underline">
+          <Link href={`/admin/pagos-en-linea?${new URLSearchParams({ f: "1", desde: f.desde, hasta: f.hasta, ...(f.plan ? { plan: f.plan } : {}), pruebas: "1" })}`} className="font-semibold underline">
             Verlos
           </Link>
         </p>
