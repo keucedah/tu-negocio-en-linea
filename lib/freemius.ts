@@ -118,7 +118,13 @@ export async function enlaceCambioPlan(licenseId: number, fsPlanId: number, anua
     method: "POST",
     body: JSON.stringify({ plan_id: String(fsPlanId), billing_cycle: anual ? "annual" : "monthly", quota: 1 }),
   });
-  return r.url;
+  // En modo prueba, el enlace también debe abrir en sandbox (si no, Freemius cobra en real).
+  const sb = paramsSandbox();
+  if (!sb) return r.url;
+  const u = new URL(r.url);
+  u.searchParams.set("sandbox", sb.token);
+  u.searchParams.set("s_ctx_ts", sb.ctx);
+  return u.toString();
 }
 
 // ---------------------------------------------------------------------------
