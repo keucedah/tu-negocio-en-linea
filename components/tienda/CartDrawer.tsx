@@ -21,7 +21,7 @@ export default function CartDrawer({
   const { items, abierto, cerrar, cambiarCantidad, quitar, vaciar, totalUnidades, palabra } = useCarrito();
   const [nombre, setNombre] = useState("");
   const [nota, setNota] = useState("");
-  // Cada vez que se abre la lista de mototaxistas sale en otro orden
+  // Cada vez que se abre la lista de delivery sale en otro orden
   const [conMototaxi, setConMototaxi] = useState(0);
   const hayMototaxis = Boolean(tienda) && mototaxis.length > 0;
 
@@ -148,7 +148,7 @@ export default function CartDrawer({
                   onClick={() => setConMototaxi((n) => n + 1)}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-gray-900 bg-white py-3 text-base font-bold text-gray-900 hover:bg-gray-100"
                 >
-                  <span aria-hidden>🛺</span> Enviar con mototaxi
+                  <span aria-hidden>🛺</span> Enviar con delivery
                 </button>
               )}
               {!whatsapp && (

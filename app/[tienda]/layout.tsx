@@ -52,7 +52,7 @@ export default async function LayoutTienda({ params, children }: Props & { child
   const [base, verTiendas, mototaxis] = await Promise.all([
     obtenerBase(),
     tiendasVisibles(),
-    // "Enviar con mototaxi": solo si la tienda lo ofrece y tiene municipio
+    // "Enviar con delivery": solo si la tienda lo ofrece y tiene municipio
     tienda.activa && tienda.ofreceMototaxi && tienda.municipioId ? obtenerMototaxis(tienda.id) : Promise.resolve([]),
   ]);
 

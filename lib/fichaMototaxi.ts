@@ -1,4 +1,4 @@
-// En el navegador: arma una imagen con los datos del mototaxista elegido, para que el cliente
+// En el navegador: arma una imagen con los datos del delivery elegido, para que el cliente
 // la guarde como comprobante (foto, nombre, código, número de mototaxi y su mototaxi).
 import type { MototaxiPublico } from "./mototaxis";
 
@@ -61,10 +61,10 @@ function dibujar(
   // Franja con el color de la tienda
   ctx.fillStyle = d.color;
   ctx.fillRect(0, 0, ANCHO, 300);
-  texto(ctx, "PEDIDO CON MOTOTAXI", 90, 38, "700", "rgba(255,255,255,0.85)");
+  texto(ctx, "PEDIDO CON DELIVERY", 90, 38, "700", "rgba(255,255,255,0.85)");
   texto(ctx, d.tienda, 160, 58, "800", "#ffffff");
 
-  // Foto del mototaxista en círculo
+  // Foto del delivery en círculo
   const cx = ANCHO / 2;
   const cy = 400;
   const r = 165;
@@ -108,7 +108,7 @@ function dibujar(
   ctx.fillRect(0, ALTO - 24, ANCHO, 24);
 }
 
-/** Imagen JPG con la ficha del mototaxista. null si el navegador no puede hacerla. */
+/** Imagen JPG con la ficha del delivery. null si el navegador no puede hacerla. */
 export async function crearFichaMototaxi(
   m: MototaxiPublico,
   d: { tienda: string; color: string; cliente: string; total: string },

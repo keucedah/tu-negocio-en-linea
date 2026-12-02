@@ -103,7 +103,7 @@ export default function FormularioCliente({
         <label className="block">
           <span className="etiqueta">Dirección de la tienda</span>
           <input name="direccion" maxLength={200} defaultValue={cliente?.direccion} className="campo" placeholder="Barrio El Centro, frente al parque" />
-          <span className="mt-1 block text-xs text-gray-500">Sale en el mensaje que recibe el mototaxista.</span>
+          <span className="mt-1 block text-xs text-gray-500">Sale en el mensaje que recibe el delivery.</span>
         </label>
         <label className="block">
           <span className="etiqueta">Dominio propio</span>
@@ -116,7 +116,7 @@ export default function FormularioCliente({
           ubicaciones={ubicaciones}
           valor={cliente?.municipio_id}
           etiqueta="Municipio de la tienda"
-          ayuda="En su tienda salen los mototaxistas de este municipio."
+          ayuda="En su tienda salen los delivery de este municipio."
         />
       )}
       {ubicaciones && (
@@ -124,8 +124,8 @@ export default function FormularioCliente({
           <input type="hidden" name="campo_mototaxi" value="1" />
           <input type="checkbox" name="ofrece_mototaxi" defaultChecked={cliente?.ofrece_mototaxi ?? true} className="mt-0.5 h-4 w-4" />
           <span>
-            <span className="font-medium">🛺 Servicio de mototaxi en su tienda</span>
-            <span className="block text-gray-500">Muestra “Enviar con mototaxi” en el carrito. Solo tú lo puedes cambiar.</span>
+            <span className="font-medium">🛺 Servicio de delivery en su tienda</span>
+            <span className="block text-gray-500">Muestra “Enviar con delivery” en el carrito. Solo tú lo puedes cambiar.</span>
           </span>
         </label>
       )}

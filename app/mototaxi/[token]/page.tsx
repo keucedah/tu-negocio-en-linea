@@ -10,7 +10,7 @@ import { numeroWhatsApp } from "@/lib/telefono";
 
 export const dynamic = "force-dynamic";
 // Página privada: no sale en Google y el enlace no se pasa a otras páginas
-export const metadata: Metadata = { title: "Mi página de mototaxista", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Mi página de delivery", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 type Datos = {
   codigo: string;
@@ -38,7 +38,7 @@ export default async function PaginaMototaxista({ params }: { params: Promise<{ 
   const vencido = !m.pagado_hasta || dias < 0;
   const porVencer = !vencido && dias <= ajustes.dias_aviso;
   const admin = numeroWhatsApp(ajustes.codigo_pais, ajustes.celular);
-  const mensaje = `Hola, soy ${m.nombre} (${m.codigo}), mototaxista. Quiero realizar mi pago mensual de ${lempiras(Number(m.cuota))}.`;
+  const mensaje = `Hola, soy ${m.nombre} (${m.codigo}), delivery. Quiero realizar mi pago mensual de ${lempiras(Number(m.cuota))}.`;
 
   let estado: { titulo: string; texto: string; clase: string };
   if (!m.activo) estado = { titulo: "Dado de baja", texto: "Ya no sales en las tiendas. Si quieres volver, escríbenos.", clase: "bg-gray-100 text-gray-800" };
@@ -95,7 +95,7 @@ export default async function PaginaMototaxista({ params }: { params: Promise<{ 
           )}
         </section>
         <p className="text-center text-sm text-gray-600">
-          ¿Tienes la App del mototaxista? Copia el enlace de esta página y pégalo en la App para entrar. Ahí te pones <b>Disponible</b> u <b>Ocupado</b>.
+          ¿Tienes la App del delivery? Copia el enlace de esta página y pégalo en la App para entrar. Ahí te pones <b>Disponible</b> u <b>Ocupado</b>.
         </p>
         <p className="text-center text-xs text-gray-500">Este enlace es solo tuyo. No lo compartas.</p>
       </main>

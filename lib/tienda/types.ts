@@ -70,10 +70,10 @@ export type FilaTienda = {
   color_portada?: string;
   /** Dirección de la tienda, copiada de la ficha del cliente (2.5). */
   direccion?: string;
-  /** Municipio de la tienda: ahí salen sus mototaxistas (2.5). */
+  /** Municipio de la tienda: ahí salen sus delivery (2.5). */
   municipio_id?: number | null;
   municipio?: { nombre: string } | null;
-  /** El dueño puede apagar "Enviar con mototaxi" en su panel (2.5). */
+  /** El dueño puede apagar "Enviar con delivery" en su panel (2.5). */
   ofrece_mototaxi?: boolean;
   tipo: (Pick<TipoNegocio, "nombre" | "titulo_portada" | "texto_portada" | "texto_buscador"> & {
     /** Palabra y grupos de tallas o medidas (2.7). Faltan si no se ejecutó el SQL de la 2.7. */
@@ -104,11 +104,11 @@ export type Tienda = {
   colorPortada: string;
   /** Dominio propio (ana.com) o vacío. Sirve para la dirección oficial (canónica) en Google. */
   dominio: string;
-  /** Dirección de la tienda y su municipio (para el mensaje al mototaxista). */
+  /** Dirección de la tienda y su municipio (para el mensaje al delivery). */
   direccion: string;
   municipio: string;
   municipioId: number | null;
-  /** Muestra "Enviar con mototaxi" en el carrito (si hay mototaxistas en su municipio). */
+  /** Muestra "Enviar con delivery" en el carrito (si hay delivery en su municipio). */
   ofreceMototaxi: boolean;
   /** "talla", "medida", "presentación"… según el tipo de negocio (2.7). */
   palabraMedida: string;

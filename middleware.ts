@@ -6,7 +6,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseConfigurado } from "@/lib/conf
 //   sitio.com/            → página principal de la plataforma
 //   sitio.com/admin       → tu panel de clientes (sin sesión → /entrar)
 //   sitio.com/tiendas     → lista pública de las tiendas (3.1)
-//   sitio.com/mototaxi/…  → página personal de un mototaxista (enlace privado)
+//   sitio.com/mototaxi/…  → página personal de un delivery (enlace privado)
 //   sitio.com/verificar/… → verificación del carnet de un comisionista (QR, 3.2)
 //   sitio.com/ana/...     → tienda "ana" (sin sesión, /ana/admin → /ana/entrar)
 //   ana.com/...           → tienda "ana" por su dominio propio (se busca en tiendas.dominio)

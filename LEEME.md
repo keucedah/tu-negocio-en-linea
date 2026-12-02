@@ -81,7 +81,7 @@ Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel).
 - **Encender o apagar:** Panel → **Ajustes** → sección *Ver tiendas* → casilla *Mostrar “Ver tiendas” en el sitio
   oficial* → Guardar. Apagado, desaparecen el botón, la página `/tiendas` y la franja dentro de las tiendas.
 - **Privacidad:** la lista muestra solo nombre, logo, colores, tipo, municipio y cantidad de productos. El
-  WhatsApp sigue saliendo solo dentro de cada tienda. Nunca salen planes, pagos, dueños ni mototaxistas.
+  WhatsApp sigue saliendo solo dentro de cada tienda. Nunca salen planes, pagos, dueños ni delivery.
 - `/tiendas` está en el sitemap para Google (si está encendido). Las búsquedas y filtros no se guardan en Google.
 - "tiendas" queda reservada: ninguna tienda nueva puede usar esa dirección.
 - Archivos: nuevos `supabase/actualizacion-3.1.sql` (también al final de `vitrina.sql`), `app/tiendas/page.tsx`,
@@ -94,23 +94,23 @@ Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel).
 
 **Antes, ejecuta en Supabase > SQL Editor del proyecto tu-negocio-en-linea (no en "ferreteria") el archivo
 `supabase/actualizacion-3.0.sql`.** Se puede ejecutar más de una vez sin dañar nada. El código del sitio no
-cambia: solo sube el archivo SQL. El sitio, las Apps de tiendas y la App del mototaxista siguen igual.
+cambia: solo sube el archivo SQL. El sitio, las Apps de tiendas y la App del delivery siguen igual.
 
-- **Fecha del último cambio** (`actualizado_en`) en tiendas, categorías, productos, mototaxistas, anuncios y
+- **Fecha del último cambio** (`actualizado_en`) en tiendas, categorías, productos, delivery, anuncios y
   publicidad. Se pone sola cada vez que algo cambia, desde tu panel o desde el panel de cada tienda. Los
-  contadores (veces que eligen a un mototaxista, vistas y clics de la publicidad) no la mueven.
-- **Registro de lo borrado** (tabla `app_borrados`): cada producto, categoría, tienda, mototaxista, anuncio o
+  contadores (veces que eligen a un delivery, vistas y clics de la publicidad) no la mueven.
+- **Registro de lo borrado** (tabla `app_borrados`): cada producto, categoría, tienda, delivery, anuncio o
   publicidad que se borra queda anotado 90 días, para que la App lo quite del celular. Nadie lo puede leer
   directo; solo sale por la función de la App.
 - **Si una tienda suspendida vuelve a activarse**, sus productos y categorías cuentan como cambiados y la App
   los vuelve a bajar.
 - **`app_datos(desde)`**: en una sola llamada entrega tipos de negocio, departamentos, municipios, tiendas
-  activas, categorías, mototaxistas visibles, anuncios vigentes, publicidad vigente y lo borrado. Sin `desde`
+  activas, categorías, delivery visibles, anuncios vigentes, publicidad vigente y lo borrado. Sin `desde`
   entrega todo; con la hora de la última vez, solo lo que cambió. Siempre manda la lista completa de tiendas
-  activas y mototaxistas visibles, así la App quita los suspendidos.
+  activas y delivery visibles, así la App quita los suspendidos.
 - **`app_productos(desde, despues_de, limite)`**: los productos de las tiendas activas en páginas de hasta
   5,000, para que la descarga no se corte aunque haya decenas de miles de productos.
-- De los mototaxistas entrega lo mismo que ya ve la App de tiendas: nunca la identidad, el enlace personal,
+- De los delivery entrega lo mismo que ya ve la App de tiendas: nunca la identidad, el enlace personal,
   los pagos ni las notas.
 - Archivos: nuevo `supabase/actualizacion-3.0.sql`; `supabase/vitrina.sql` lo trae al final para proyectos nuevos.
 
@@ -154,7 +154,7 @@ No necesita SQL. Solo sube los archivos. Las Apps Android no cambian: siguen abi
   - Los demás (Panadería, Otro…): **opción**, sin grupos: el dueño las escribe.
 - El panel del dueño dice "Tiene medidas" (o la palabra de su tipo) y muestra solo sus grupos. Debajo salen las
   medidas que ese dueño ya escribió en otros productos, para marcarlas de un toque.
-- La tienda, el carrito y los mensajes de WhatsApp (a la tienda y al mototaxista) usan la misma palabra:
+- La tienda, el carrito y los mensajes de WhatsApp (a la tienda y al delivery) usan la misma palabra:
   "Elegir medida", "(medida 3/4")".
 - Las tallas o medidas que ya tienen los productos no cambian. Cada una puede tener hasta 20 letras.
 - La App de la tienda 4.5 también usa la palabra. Las Apps anteriores siguen funcionando y dicen "talla".
@@ -170,17 +170,17 @@ No necesita SQL. Solo sube los archivos.
 - Las dos entran al sitemap. Las direcciones "privacidad" y "terminos" quedan reservadas (ninguna tienda puede usarlas).
 - Para cambiar un texto: `app/privacidad/page.tsx` y `app/terminos/page.tsx`. La fecha está en `components/Legal.tsx`.
 
-## Novedades de la 2.6: App del mototaxista
+## Novedades de la 2.6: App del delivery
 
 **Antes de subir el sitio**, ejecuta `supabase/actualizacion-2.6.sql` en el SQL Editor del proyecto
 **tu-negocio-en-linea** (no en "ferreteria"), después de la 2.5. Se puede ejecutar más de una vez.
 
-- **App del mototaxista** (carpeta `app-mototaxista`): una sola App para todos. Entra pegando su enlace
+- **App del delivery** (carpeta `app-mototaxista`): una sola App para todos. Entra pegando su enlace
   personal (el de `/mototaxi/...`). Ve su estado, se pone **Disponible** u **Ocupado** (vuelve solo a
   Disponible a las 2 horas) y escribe al administrador por WhatsApp. "Nuevo enlace" la cierra.
 - **Tiendas (web y App 4.4)**: los ocupados salen en gris con la marca "Ocupado" y no se pueden elegir.
   **Los suspendidos ya no salen.** La lista se actualiza cada minuto.
-- **Admin › Mototaxistas**: marca "Ocupado hasta las …" en cada mototaxista que lo esté.
+- **Admin › Delivery**: marca "Ocupado hasta las …" en cada delivery que lo esté.
 
 ## Novedades de la 2.5: mototaxis y publicidad
 
@@ -188,23 +188,23 @@ No necesita SQL. Solo sube los archivos.
 **tu-negocio-en-linea** (no en "ferreteria"). Se puede ejecutar más de una vez sin dañar nada.
 Si subes el sitio sin el SQL, sigue funcionando pero sin las partes nuevas.
 
-- **Municipios**: vienen los 18 departamentos y Langue (Valle). Agregas más desde Admin › Mototaxistas ›
+- **Municipios**: vienen los 18 departamentos y Langue (Valle). Agregas más desde Admin › Delivery ›
   Municipios o al editar un cliente ("+ Nuevo municipio"); no deja repetir nombres.
 - **Clientes**: "Dirección de la tienda" y municipio. **Asigna el municipio a cada cliente que ya tienes**,
-  si no, su tienda no muestra mototaxistas.
-- **Mototaxistas** (Admin › Mototaxistas): código automático MT-001, fotos de la persona y de la moto,
+  si no, su tienda no muestra delivery.
+- **Delivery** (Admin › Delivery): código automático MT-001, fotos de la persona y de la moto,
   permiso para publicar sus datos, municipios extra, cuota especial, pagos con recibo en PDF (MT001-0001),
   aviso de cobro por WhatsApp y un enlace personal donde ve su estado (`/mototaxi/...`, no sale en Google).
   Si no paga, deja de salir en las tiendas (2.6). La identidad nunca sale de la base de datos.
-- **Tienda**: el carrito tiene "Enviar con mototaxi". El cliente elige un mototaxista de su municipio, se
-  descarga una imagen con el pedido y se abre WhatsApp del mototaxista. Viene encendido en todas las tiendas.
-  **Solo el administrador** lo apaga o enciende, en la ficha del cliente ("Servicio de mototaxi en su tienda").
+- **Tienda**: el carrito tiene "Enviar con delivery". El cliente elige un delivery de su municipio, se
+  descarga una imagen con el pedido y se abre WhatsApp del delivery. Viene encendido en todas las tiendas.
+  **Solo el administrador** lo apaga o enciende, en la ficha del cliente ("Servicio de delivery en su tienda").
   El dueño solo ve si está activado (2.5.1).
 - **Publicidad** (Admin › Publicidad): anuncios pagados de otras tiendas u otros negocios. Salen solo en
   tiendas con un plan que tenga marcado "Muestra publicidad de otras tiendas" (Básico y Pro), nunca en la
   tienda que se anuncia ni en tiendas del mismo tipo de negocio. Se puede limitar a un municipio y a fechas.
   Cuenta vistas y clics. Los anuncios propios (sorteos y premios) siguen igual en todos los planes.
-- **Ajustes**: mensualidad del mototaxista (L 50) y precio de carga extra de productos (L 150 por cada 50).
+- **Ajustes**: mensualidad del delivery (L 50) y precio de carga extra de productos (L 150 por cada 50).
 - **Página principal**: Instalación incluye "Te cargamos tus primeros 100 productos sin costo"; los planes
   sin publicidad lo dicen.
 

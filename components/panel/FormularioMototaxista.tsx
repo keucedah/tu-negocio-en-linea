@@ -97,7 +97,7 @@ export default function FormularioMototaxista({
       {m && <input type="hidden" name="id" value={m.id} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <CampoFoto titulo="Foto del mototaxista" ayuda="De frente, que se vea bien la cara." foto={foto} original={m?.foto_url ?? null} redonda alCambiar={setFoto} />
+        <CampoFoto titulo="Foto del delivery" ayuda="De frente, que se vea bien la cara." foto={foto} original={m?.foto_url ?? null} redonda alCambiar={setFoto} />
         <CampoFoto titulo="Foto de la mototaxi" ayuda="Que se vea el color y el número." foto={moto} original={m?.foto_moto_url ?? null} alCambiar={setMoto} />
       </div>
 
@@ -172,7 +172,7 @@ export default function FormularioMototaxista({
       <label className={`flex items-start gap-2 rounded-xl p-3 text-sm ${acepto ? "bg-green-50" : "bg-orange-50"}`}>
         <input type="checkbox" name="acepto_publicar" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} className="mt-0.5 h-4 w-4" />
         <span>
-          <b>Aceptó que publiquemos sus datos.</b> El mototaxista está de acuerdo en que su foto, nombre, celular, dirección y los datos de su mototaxi salgan en las tiendas.
+          <b>Aceptó que publiquemos sus datos.</b> El delivery está de acuerdo en que su foto, nombre, celular, dirección y los datos de su mototaxi salgan en las tiendas.
           {m?.acepto_publicar && m.acepto_fecha && <span className="block text-xs text-gray-600">Aceptó el {fechaCorta(m.acepto_fecha)}.</span>}
           {!acepto && <span className="block text-xs text-orange-800">Sin esta casilla no sale en ninguna tienda.</span>}
         </span>
@@ -191,7 +191,7 @@ export default function FormularioMototaxista({
       </label>
 
       <button type="submit" disabled={enviando} className="boton-primario w-full">
-        {enviando ? "Guardando…" : m ? "Guardar cambios" : "Agregar mototaxista"}
+        {enviando ? "Guardando…" : m ? "Guardar cambios" : "Agregar delivery"}
       </button>
       {resultado && (
         <p className={`rounded-lg px-3 py-2 text-sm ${resultado.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{resultado.mensaje}</p>

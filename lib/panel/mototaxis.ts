@@ -1,4 +1,4 @@
-// Mototaxistas en tu panel (2.5): lectura, estado de su mensualidad, mensajes y recibos.
+// Delivery en tu panel (2.5): lectura, estado de su mensualidad, mensajes y recibos.
 import { supabaseConfigurado } from "../config";
 import { crearClienteServidor } from "../supabase/server";
 import { diasHasta, fechaCorta, hoy, lempiras } from "../negocio";
@@ -98,10 +98,10 @@ export function mensajeCobroMototaxi(m: Mototaxista, a: Ajustes, enlace: string)
   const saludo = `Hola ${m.nombre}, le saluda ${a.nombre_negocio}.`;
   const pie = `\nAl pagar, envíenos el comprobante por aquí. ¡Gracias!\n\nSu página: ${enlace}`;
   if (e.estado === "sin_pagos")
-    return `${saludo}\nYa está registrado como mototaxista (${m.codigo}). Para aparecer en las tiendas, realice su primer pago mensual de *${monto}*.${pie}`;
+    return `${saludo}\nYa está registrado como delivery (${m.codigo}). Para aparecer en las tiendas, realice su primer pago mensual de *${monto}*.${pie}`;
   if (e.estado === "vencido")
-    return `${saludo}\nSu mensualidad de mototaxista (${m.codigo}) por *${monto}* venció el *${fechaCorta(m.pagado_hasta)}* y por eso aparece como *Suspendido* en las tiendas.\nRealice su pago para volver a estar visible.${pie}`;
-  return `${saludo}\nLe recordamos que su mensualidad de mototaxista (${m.codigo}) por *${monto}* vence el *${fechaCorta(m.pagado_hasta)}*.\nRealice su pago para seguir visible en las tiendas.${pie}`;
+    return `${saludo}\nSu mensualidad de delivery (${m.codigo}) por *${monto}* venció el *${fechaCorta(m.pagado_hasta)}* y por eso aparece como *Suspendido* en las tiendas.\nRealice su pago para volver a estar visible.${pie}`;
+  return `${saludo}\nLe recordamos que su mensualidad de delivery (${m.codigo}) por *${monto}* vence el *${fechaCorta(m.pagado_hasta)}*.\nRealice su pago para seguir visible en las tiendas.${pie}`;
 }
 
 /** "MT001-0001" */
@@ -128,8 +128,8 @@ export function datosReciboMototaxi(p: PagoMototaxi, m: Mototaxista, a: Ajustes,
       correo: "",
       whatsapp: numeroWhatsApp(m.codigo_pais, m.celular),
     },
-    concepto: `Mensualidad de mototaxista (${p.meses === 1 ? "1 mes" : `${p.meses} meses`})`,
-    plan: "Mototaxista",
+    concepto: `Mensualidad de delivery (${p.meses === 1 ? "1 mes" : `${p.meses} meses`})`,
+    plan: "Delivery",
     monto: p.monto,
     metodo: p.metodo,
     nota: p.nota,

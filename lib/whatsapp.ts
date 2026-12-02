@@ -68,14 +68,14 @@ export function mensajeMototaxi(items: Linea[], d: DatosMototaxi) {
     ...lineasConSubtotal(items, d.palabra),
   ];
   if (d.nota?.trim()) partes.push("", `Comentario: ${d.nota.trim()}`);
-  partes.push("", "La tarifa del mototaxi la acordamos por aquí.", "", `🛺 Mototaxista: ${fichaMototaxi(d.mototaxi)}`, "", "¡Gracias por su servicio!");
+  partes.push("", "La tarifa del delivery la acordamos por aquí.", "", `🛺 Delivery: ${fichaMototaxi(d.mototaxi)}`, "", "¡Gracias por su servicio!");
   return partes.join("\n");
 }
 
-/** Aviso opcional a la tienda: el pedido lo recoge un mototaxista. */
+/** Aviso opcional a la tienda: el pedido lo recoge un delivery. */
 export function mensajeTiendaMototaxi(items: Linea[], d: DatosMototaxi) {
   const partes = [
-    `Hola, soy *${d.cliente.trim()}*. Hice este pedido y lo va a recoger el mototaxista *${d.mototaxi.nombre}* (${d.mototaxi.codigo}${d.mototaxi.numero ? `, mototaxi N.º ${d.mototaxi.numero}` : ""}).`,
+    `Hola, soy *${d.cliente.trim()}*. Hice este pedido y lo va a recoger el delivery *${d.mototaxi.nombre}* (${d.mototaxi.codigo}${d.mototaxi.numero ? `, mototaxi N.º ${d.mototaxi.numero}` : ""}).`,
     "",
     ...lineasConSubtotal(items, d.palabra),
   ];

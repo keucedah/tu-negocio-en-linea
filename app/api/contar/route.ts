@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { crearClientePublico } from "@/lib/supabase/publico";
 import { supabaseConfigurado } from "@/lib/config";
 
-// Contadores (2.5): veces que eligen a un mototaxista, y vistas y clics de la publicidad.
+// Contadores (2.5): veces que eligen a un delivery, y vistas y clics de la publicidad.
 // Llega con navigator.sendBeacon, así no retrasa al cliente.
 export async function POST(req: Request) {
   if (!supabaseConfigurado) return new NextResponse(null, { status: 204 });

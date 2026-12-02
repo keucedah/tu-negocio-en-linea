@@ -34,7 +34,7 @@ export type Ajustes = {
   plantilla_cobro: string;
   plantilla_vencido: string;
   plantilla_recibo: string;
-  /** Mensualidad de cada mototaxista (2.5). */
+  /** Mensualidad de cada delivery (2.5). */
   cuota_mototaxi: number;
   /** Precio por cada 50 productos adicionales que se cargan en la instalación (2.5). */
   precio_carga_extra: number;
@@ -70,9 +70,9 @@ export type Cliente = {
   tipo_negocio_id: number | null;
   tipo_negocio_otro: string;
   tienda_id: number | null;
-  /** Municipio de su tienda (2.5): ahí salen sus mototaxistas. */
+  /** Municipio de su tienda (2.5): ahí salen sus delivery. */
   municipio_id: number | null;
-  /** "Servicio de mototaxi" en su tienda: solo el administrador lo cambia (2.5.1). */
+  /** "Servicio de delivery" en su tienda: solo el administrador lo cambia (2.5.1). */
   ofrece_mototaxi: boolean;
   /** Paga el año completo con descuento (3.3). */
   pago_anual?: boolean;
@@ -178,7 +178,7 @@ export type Departamento = { id: number; nombre: string };
 export type Municipio = { id: number; departamento_id: number; nombre: string };
 export type Ubicaciones = { departamentos: Departamento[]; municipios: Municipio[] };
 
-/** Mototaxista registrado por el administrador (2.5). La identidad nunca sale en las tiendas. */
+/** Delivery registrado por el administrador (2.5). La identidad nunca sale en las tiendas. */
 export type Mototaxista = {
   id: number;
   codigo: string;

@@ -1,4 +1,4 @@
-// Mototaxistas que ve el cliente en el carrito de una tienda (2.5, 2.6). Sin la identidad.
+// Delivery que ve el cliente en el carrito de una tienda (2.5, 2.6). Sin la identidad.
 // Los suspendidos no salen. Los ocupados salen marcados "Ocupado" y no se pueden elegir.
 import { unstable_cache } from "next/cache";
 import { supabaseConfigurado } from "./config";
