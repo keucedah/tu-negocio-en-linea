@@ -5,7 +5,7 @@ import type { Ajustes } from "@/lib/panel/types";
 import { formatearCelular } from "@/lib/telefono";
 
 /** Fecha de la última revisión de las políticas (2.6.1). */
-export const FECHA_POLITICAS = "17 de octubre de 2026";
+export const FECHA_POLITICAS = "2 de diciembre de 2026";
 
 /** Marco común de las páginas de Privacidad y Términos. */
 export default function Legal({ ajustes, titulo, children }: { ajustes: Ajustes; titulo: string; children: ReactNode }) {

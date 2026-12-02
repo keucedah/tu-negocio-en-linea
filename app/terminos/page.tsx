@@ -41,6 +41,7 @@ export default async function Terminos() {
       <h2>3. Para los negocios con tienda</h2>
       <ul>
         <li><b>Pagos.</b> El servicio se paga por mes según el plan contratado, más la instalación y el dominio si aplican. Los precios vigentes están en la página principal o en el acuerdo con cada negocio.</li>
+        <li><b>Ajuste de precios.</b> Los precios de los planes y servicios pueden actualizarse por variaciones en el tipo de cambio o en los costos de infraestructura tecnológica (servidores, dominios y servicios de terceros). Todo ajuste se avisa con anticipación y no afecta los periodos ya pagados.</li>
         <li><b>Falta de pago.</b> Si el pago se atrasa, la tienda puede quedar suspendida y mostrar “no disponible”. Los productos no se borran y la tienda vuelve al ponerse al día.</li>
         <li><b>Límite de productos.</b> Cada plan tiene un número máximo de productos. Para subir más, se cambia de plan o se pagan productos adicionales.</li>
         <li><b>Contenido.</b> El negocio es responsable de lo que publica: productos legales, precios correctos y fotos, logos y textos que le pertenezcan o que tenga permiso de usar.</li>
