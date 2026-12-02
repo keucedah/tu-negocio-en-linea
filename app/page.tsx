@@ -229,7 +229,7 @@ export default async function Inicio() {
           <p className="mx-auto mt-2 max-w-2xl text-center text-gray-300">Una mensualidad según la cantidad de productos. Si quieres, te la terminamos con un pago único.</p>
           {usdInstalacion > 0 && (
             <p className="mx-auto mt-1 max-w-2xl text-center text-sm text-gray-400">
-              Precios en dólares (USD). Pagas con tarjeta y tu banco lo convierte a Lempiras con su tipo de cambio: el monto en Lempiras es aproximado.
+              Precios en dólares (USD). Pagas con tarjeta y tu banco lo convierte a tu moneda con su tipo de cambio: el monto en lempiras es solo una referencia.
             </p>
           )}
 
@@ -381,7 +381,7 @@ export default async function Inicio() {
                   );
                 })}
               </Revelar>
-              <p className="mt-3 text-center text-xs text-gray-500">Se cobra en USD con tarjeta; el monto en lempiras es aproximado y tu banco hace la conversión.</p>
+              <p className="mt-3 text-center text-xs text-gray-500">Se cobra en USD con tarjeta. El monto en lempiras es solo una referencia; tu banco hace la conversión a tu moneda.</p>
 
               <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-marca-500 to-marca-600 p-5 text-white sm:flex-row sm:items-center">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30"><IcoBolsa className="h-8 w-8" /></span>

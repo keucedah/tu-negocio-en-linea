@@ -311,7 +311,7 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                   )}
                 </div>
 
-                <p className="text-[11px] text-gray-500">Se cobra en USD con tarjeta; el monto en lempiras es aproximado y tu banco hace la conversión.</p>
+                <p className="text-[11px] text-gray-500">Se cobra en USD con tarjeta. El monto en lempiras es solo una referencia; tu banco hace la conversión a tu moneda.</p>
 
                 {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
