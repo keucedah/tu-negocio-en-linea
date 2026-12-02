@@ -371,8 +371,10 @@ export default async function Inicio() {
                             <li className="flex items-start gap-2"><IcoCheck className="mt-0.5 h-5 w-5 shrink-0" />Sin publicidad de otras tiendas</li>
                           )}
                         </ul>
-                        <div className="mt-5">
-                          <SolicitarPlan {...contratar} planInicial={p.id} />
+                        <div className="mt-5 space-y-2">
+                          {/* Paso a cobros reales: el cliente se registra y paga en línea */}
+                          <Link href="/registro" className="boton-primario w-full">Contratar</Link>
+                          <SolicitarPlan {...contratar} planInicial={p.id} texto="Prefiero que me ayuden" />
                         </div>
                       </div>
                     </div>
