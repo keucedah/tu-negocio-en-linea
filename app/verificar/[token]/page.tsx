@@ -74,7 +74,7 @@ export default async function VerificarComisionista({ params }: { params: Promis
           </>
         )}
         <section className="rounded-2xl bg-yellow-50 p-4 text-sm text-yellow-900">
-          <b>Importante:</b> los comisionistas no reciben dinero. Los pagos se hacen solo a {ajustes.nombre_negocio}, en línea desde nuestra plataforma.
+          <b>Importante:</b> el comisionista no cobra ni recibe dinero. Pagas tu plan en línea, con tarjeta, directamente a {ajustes.nombre_negocio} desde nuestro sitio oficial.
         </section>
         {admin && (
           <a
