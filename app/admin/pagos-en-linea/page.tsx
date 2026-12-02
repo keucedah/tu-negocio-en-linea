@@ -2,6 +2,7 @@ import Link from "next/link";
 import BotonAccion from "@/components/panel/BotonAccion";
 import BotonImprimir from "@/components/panel/BotonImprimir";
 import { traerPagos } from "@/app/admin/acciones-freemius";
+import VerificarFreemius from "@/components/panel/VerificarFreemius";
 import { obtenerClientes, obtenerPlanes } from "@/lib/panel/datos";
 import { CICLO, fechaHn, leerFiltrosInforme, pagosDelInforme } from "@/lib/panel/informe-freemius";
 import { NOMBRE_TIPO, TIPOS_DEVOLUCION, resumirPagos, type FilaPagoFs } from "@/lib/pagos-freemius";
@@ -27,7 +28,7 @@ export default async function PagosEnLinea({ searchParams }: { searchParams: Pro
   const f = leerFiltrosInforme(await searchParams);
   const [datos, clientes, planes] = await Promise.all([pagosDelInforme(f), obtenerClientes(), obtenerPlanes()]);
   if (!datos) return null;
-  const { pagos, falta } = datos;
+  const { pagos, falta, ocultos } = datos;
 
   const cliente = new Map(clientes.map((c) => [c.id, c.negocio]));
   const nombrePlan = (p: Pick<FilaPagoFs, "fs_plan_id" | "plan_nombre">) =>
@@ -102,10 +103,21 @@ export default async function PagosEnLinea({ searchParams }: { searchParams: Pro
         </div>
       </form>
 
+      {ocultos > 0 && (
+        <p className="tarjeta bg-blue-50 text-sm text-blue-900 print:hidden">
+          Hay <b>{ocultos}</b> pago(s) de prueba (sandbox) en estas fechas que no se cuentan.{" "}
+          <Link href={`/admin/pagos-en-linea?${new URLSearchParams({ desde: f.desde, hasta: f.hasta, ...(f.plan ? { plan: f.plan } : {}), pruebas: "1" })}`} className="font-semibold underline">
+            Verlos
+          </Link>
+        </p>
+      )}
+
+      <VerificarFreemius />
+
       {freemiusConfigurado && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 print:hidden">
           Los pagos llegan solos por el webhook. Si falta alguno:
-          <BotonAccion accion={traerPagos.bind(null, f.desde, f.hasta)} className="boton-secundario py-1.5 text-sm">
+          <BotonAccion accion={traerPagos.bind(null, f.desde, f.hasta)} className="boton-secundario py-1.5 text-sm" mostrarExito>
             Traer pagos de Freemius de estas fechas
           </BotonAccion>
         </div>

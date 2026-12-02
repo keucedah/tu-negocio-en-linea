@@ -9,7 +9,9 @@ export default function BotonAccion({
   confirmacion,
   children,
   className = "text-sm font-medium text-red-600 hover:underline",
+  mostrarExito = false,
 }: {
+  mostrarExito?: boolean;
   accion: () => Promise<Resultado>;
   confirmacion?: string;
   children: React.ReactNode;
@@ -17,6 +19,7 @@ export default function BotonAccion({
 }) {
   const [pendiente, iniciar] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [exito, setExito] = useState<string | null>(null);
   return (
     <span className="inline-flex flex-col items-end">
       <button
@@ -26,14 +29,17 @@ export default function BotonAccion({
         onClick={() => {
           if (confirmacion && !confirm(confirmacion)) return;
           setError(null);
+          setExito(null);
           iniciar(async () => {
             const r = await accion();
             if (r && !r.ok) setError(r.mensaje);
+            else if (r && mostrarExito) setExito(r.mensaje);
           });
         }}
       >
         {pendiente ? "…" : children}
       </button>
+      {exito && <span className="mt-1 max-w-sm text-left text-xs text-green-700">{exito}</span>}
       {error && <span className="mt-1 max-w-xs text-right text-xs text-red-600">{error}</span>}
     </span>
   );

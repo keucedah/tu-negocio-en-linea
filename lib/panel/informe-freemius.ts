@@ -19,7 +19,7 @@ export function leerFiltrosInforme(sp: Record<string, string | undefined>): Filt
 }
 
 /** Pagos del rango (fechas de Honduras, UTC-6). null si no es administrador. */
-export async function pagosDelInforme(f: FiltrosInforme): Promise<{ pagos: FilaPagoFs[]; falta: boolean } | null> {
+export async function pagosDelInforme(f: FiltrosInforme): Promise<{ pagos: FilaPagoFs[]; falta: boolean; ocultos: number } | null> {
   const { supabase, esAdmin } = await obtenerAdminPanel();
   if (!esAdmin) return null;
   let q = supabase
@@ -30,11 +30,12 @@ export async function pagosDelInforme(f: FiltrosInforme): Promise<{ pagos: FilaP
     .order("fecha", { ascending: false })
     .limit(5000);
   if (f.plan) q = q.eq("fs_plan_id", Number(f.plan));
-  if (!f.pruebas) q = q.eq("sandbox", false);
   const { data, error } = await q.returns<FilaPagoFs[]>();
   // 42P01 = la tabla no existe todavía (falta el SQL de la 3.4.2)
-  if (error) return { pagos: [], falta: error.code === "42P01" || /freemius_pagos/.test(error.message) };
-  return { pagos: (data ?? []).map((p) => ({ ...p, monto: Number(p.monto) })), falta: false };
+  if (error) return { pagos: [], falta: error.code === "42P01" || /freemius_pagos/.test(error.message), ocultos: 0 };
+  const todos = (data ?? []).map((p) => ({ ...p, monto: Number(p.monto) }));
+  const pagos = f.pruebas ? todos : todos.filter((p) => !p.sandbox);
+  return { pagos, falta: false, ocultos: todos.length - pagos.length };
 }
 
 /** Fecha y hora de Honduras para mostrar: "2026-12-01 17:45". */

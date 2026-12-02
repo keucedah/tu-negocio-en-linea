@@ -92,21 +92,68 @@ export async function guardarPagoFreemius(p: PagoFreemius): Promise<string | nul
   return error ? error.message : null;
 }
 
-/** Trae de Freemius los pagos entre dos fechas (AAAA-MM-DD) y los guarda. Devuelve cuántos guardó. */
-export async function traerPagosFreemius(desde: string, hasta: string): Promise<{ guardados: number; error?: string }> {
-  let guardados = 0;
+async function listaPagos(ruta: string): Promise<PagoFreemius[]> {
+  const todos: PagoFreemius[] = [];
   for (let offset = 0; offset < 2000; offset += 50) {
-    const q = new URLSearchParams({ count: "50", offset: String(offset), from: `${desde} 00:00:00`, to: `${hasta} 23:59:59` });
-    const res = await fetch(`https://api.freemius.com/v1/products/${FREEMIUS_PRODUCT_ID}/payments.json?${q}`, {
+    const sep = ruta.includes("?") ? "&" : "?";
+    const res = await fetch(`https://api.freemius.com/v1/products/${FREEMIUS_PRODUCT_ID}${ruta}${sep}count=50&offset=${offset}`, {
       headers: { Authorization: `Bearer ${FREEMIUS_API_TOKEN}`, Accept: "application/json" },
       cache: "no-store",
     });
-    if (!res.ok) return { guardados, error: `Freemius respondió ${res.status}` };
-    const { payments } = (await res.json()) as { payments: PagoFreemius[] };
-    for (const p of payments) if (!(await guardarPagoFreemius(p))) guardados++;
-    if (payments.length < 50) break;
+    if (!res.ok) throw new Error(`Freemius respondió ${res.status} en ${ruta.split("?")[0]}`);
+    const { payments } = (await res.json()) as { payments?: PagoFreemius[] };
+    todos.push(...(payments ?? []));
+    if (!payments || payments.length < 50) break;
   }
-  return { guardados };
+  return todos;
+}
+
+/**
+ * Trae de Freemius los pagos entre dos fechas de Honduras (AAAA-MM-DD) y los guarda.
+ * Busca en la lista general del producto y, además, en los pagos de cada cliente que ya
+ * tiene usuario de Freemius (así también salen los de prueba / sandbox).
+ */
+export async function traerPagosFreemius(desde: string, hasta: string): Promise<{ encontrados: number; guardados: number; pruebas: number; error?: string }> {
+  // Honduras = UTC-6
+  const ini = new Date(`${desde}T06:00:00Z`).getTime();
+  const fin = new Date(`${hasta}T06:00:00Z`).getTime() + 24 * 3600 * 1000;
+  const enRango = (p: PagoFreemius) => {
+    if (!p.created) return false;
+    const t = new Date(p.created.replace(" ", "T") + "Z").getTime();
+    return t >= ini && t < fin;
+  };
+
+  const vistos = new Map<string, PagoFreemius>();
+  const errores: string[] = [];
+  try {
+    for (const p of await listaPagos("/payments.json")) vistos.set(String(p.id), p);
+  } catch (e) {
+    errores.push(e instanceof Error ? e.message : String(e));
+  }
+  const sb = crearClienteServicio();
+  const { data: usuarios } = await sb.from("clientes").select("fs_user_id").not("fs_user_id", "is", null).returns<{ fs_user_id: number }[]>();
+  for (const uid of new Set((usuarios ?? []).map((u) => Number(u.fs_user_id)))) {
+    try {
+      for (const p of await listaPagos(`/users/${uid}/payments.json`)) vistos.set(String(p.id), p);
+    } catch (e) {
+      errores.push(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  let encontrados = 0;
+  let guardados = 0;
+  let pruebas = 0;
+  for (const p of vistos.values()) {
+    if (!enRango(p)) continue;
+    encontrados++;
+    const e = await guardarPagoFreemius(p);
+    if (e) errores.push(e);
+    else {
+      guardados++;
+      if (Number(p.environment) === 1) pruebas++;
+    }
+  }
+  return { encontrados, guardados, pruebas, ...(errores.length ? { error: [...new Set(errores)].slice(0, 3).join(" · ") } : {}) };
 }
 
 /** Totales de una lista de pagos (en USD). */
