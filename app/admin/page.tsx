@@ -4,8 +4,6 @@ import { obtenerAjustes, obtenerClientes, obtenerPagos, obtenerPlanes, obtenerTi
 import { aFila } from "@/lib/panel/filas";
 import { cuotaMensual, estadoCobro, hoy, lempiras } from "@/lib/negocio";
 import { dolares } from "@/lib/dolares";
-import BotonAccion from "@/components/panel/BotonAccion";
-import { borrarTiendaSuelta } from "@/app/admin/acciones";
 import { tiendasSinCliente } from "@/lib/panel/tiendas";
 import { resumirPagos } from "@/lib/pagos-freemius";
 import { leerFiltrosInforme, pagosDelInforme } from "@/lib/panel/informe-freemius";
@@ -46,22 +44,10 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
       </div>
 
       {sueltas.length > 0 && (
-        <section className="tarjeta border border-amber-300 bg-amber-50">
-          <h2 className="font-bold text-amber-900">Tiendas sin cliente ({sueltas.length})</h2>
-          <p className="text-sm text-amber-900">
-            Quedaron de clientes que borraste antes. Ocupan su dirección y no se ven en la lista. Bórralas para liberar la dirección.
-          </p>
-          <ul className="mt-2 divide-y divide-amber-200 text-sm">
-            {sueltas.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span><b>{t.nombre_tienda || "(sin nombre)"}</b> · /{t.slug} · {t.productos} productos</span>
-                <BotonAccion accion={borrarTiendaSuelta.bind(null, t.id)} confirmacion={`¿Borrar la tienda “${t.nombre_tienda}” (/${t.slug}) con sus productos, imágenes y la cuenta de su dueño? No se puede deshacer.`}>
-                  Borrar tienda
-                </BotonAccion>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <p className="tarjeta border border-amber-300 bg-amber-50 text-sm text-amber-900">
+          Hay <b>{sueltas.length}</b> tienda(s) sin cliente que ocupan su dirección.{" "}
+          <Link href="/admin/limpieza" className="font-semibold underline">Ver registros sueltos</Link>
+        </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">

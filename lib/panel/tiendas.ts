@@ -229,7 +229,7 @@ export async function borrarCuentaSiHuerfana(userId: string, menosTienda?: numbe
 const BUCKET_IMAGENES = "imagenes";
 
 /** Todas las imágenes de la carpeta de la tienda ("12/…"), también las de subcarpetas. */
-async function imagenesDeTienda(sb: ReturnType<typeof crearClienteServicio>, carpeta: string, nivel = 0): Promise<string[]> {
+export async function imagenesDeTienda(sb: ReturnType<typeof crearClienteServicio>, carpeta: string, nivel = 0): Promise<string[]> {
   const rutas: string[] = [];
   for (let offset = 0; offset < 5000; offset += 1000) {
     const { data } = await sb.storage.from(BUCKET_IMAGENES).list(carpeta, { limit: 1000, offset });
@@ -281,4 +281,85 @@ export async function tiendasSinCliente(): Promise<TiendaSinCliente[]> {
       return { ...t, productos: count ?? 0 };
     }),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Registros sueltos (3.4.3): residuos que se pueden borrar desde /admin/limpieza
+// ---------------------------------------------------------------------------
+export type CuentaSuelta = { id: string; correo: string; creada: string; confirmada: boolean };
+export type CarpetaSuelta = { carpeta: string; archivos: number };
+export type ClienteSinTienda = { id: number; negocio: string; creado_en: string };
+
+/** Cuentas que no son dueñas de ninguna tienda ni administradoras de la plataforma. */
+export async function cuentasSueltas(): Promise<CuentaSuelta[]> {
+  if (!servicioConfigurado) return [];
+  const sb = crearClienteServicio();
+  const [{ data: duenos }, { data: admins }] = await Promise.all([
+    sb.from("tienda_admins").select("user_id").returns<{ user_id: string }[]>(),
+    sb.from("panel_admins").select("user_id").returns<{ user_id: string }[]>(),
+  ]);
+  const usados = new Set([...(duenos ?? []), ...(admins ?? [])].map((d) => d.user_id));
+  const sueltas: CuentaSuelta[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await sb.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error || !data?.users.length) break;
+    for (const u of data.users) {
+      if (!usados.has(u.id)) sueltas.push({ id: u.id, correo: u.email ?? "(sin correo)", creada: u.created_at, confirmada: Boolean(u.email_confirmed_at) });
+    }
+    if (data.users.length < 1000) break;
+  }
+  return sueltas;
+}
+
+/** Carpetas de imágenes ("12/") de tiendas que ya no existen. */
+export async function carpetasSueltas(): Promise<CarpetaSuelta[]> {
+  if (!servicioConfigurado) return [];
+  const sb = crearClienteServicio();
+  const [{ data: raiz }, { data: tiendas }] = await Promise.all([
+    sb.storage.from(BUCKET_IMAGENES).list("", { limit: 1000 }),
+    sb.from("tiendas").select("id").returns<{ id: number }[]>(),
+  ]);
+  const existen = new Set((tiendas ?? []).map((t) => String(t.id)));
+  const sueltas = (raiz ?? []).filter((o) => !o.id && /^\d+$/.test(o.name) && !existen.has(o.name));
+  return Promise.all(sueltas.map(async (o) => ({ carpeta: o.name, archivos: (await imagenesDeTienda(sb, o.name)).length })));
+}
+
+/** Fichas que se registraron solas pero se quedaron sin tienda. */
+export async function clientesSinTienda(): Promise<ClienteSinTienda[]> {
+  if (!servicioConfigurado) return [];
+  const { data } = await crearClienteServicio()
+    .from("clientes")
+    .select("id, negocio, creado_en")
+    .is("tienda_id", null)
+    .eq("registro_propio", true)
+    .returns<ClienteSinTienda[]>();
+  return data ?? [];
+}
+
+/** Borra una cuenta suelta (comprueba otra vez que no tenga tienda ni sea administradora). */
+export async function borrarCuentaSuelta(userId: string): Promise<string | null> {
+  if (!servicioConfigurado) return "Falta la variable SUPABASE_SERVICE_ROLE_KEY en Vercel.";
+  const sb = crearClienteServicio();
+  const [{ count: tiene }, { count: admin }] = await Promise.all([
+    sb.from("tienda_admins").select("tienda_id", { count: "exact", head: true }).eq("user_id", userId),
+    sb.from("panel_admins").select("user_id", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  if (tiene || admin) return "Esa cuenta ya no está suelta: tiene tienda o es administradora.";
+  const { error } = await sb.auth.admin.deleteUser(userId);
+  return error ? error.message : null;
+}
+
+/** Borra la carpeta de imágenes de una tienda que ya no existe. */
+export async function borrarCarpetaSuelta(carpeta: string): Promise<string | null> {
+  if (!servicioConfigurado) return "Falta la variable SUPABASE_SERVICE_ROLE_KEY en Vercel.";
+  if (!/^\d+$/.test(carpeta)) return "Carpeta no válida.";
+  const sb = crearClienteServicio();
+  const { count } = await sb.from("tiendas").select("id", { count: "exact", head: true }).eq("id", Number(carpeta));
+  if (count) return "Esa tienda existe: sus imágenes no se borran aquí.";
+  const fotos = await imagenesDeTienda(sb, carpeta);
+  for (let i = 0; i < fotos.length; i += 100) {
+    const { error } = await sb.storage.from(BUCKET_IMAGENES).remove(fotos.slice(i, i + 100));
+    if (error) return error.message;
+  }
+  return null;
 }

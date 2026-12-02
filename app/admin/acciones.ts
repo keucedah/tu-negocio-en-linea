@@ -9,7 +9,7 @@ import { obtenerAdminPanel } from "@/lib/supabase/server";
 import { supabaseConfigurado } from "@/lib/config";
 import { normalizarCelular } from "@/lib/telefono";
 import { hoy, sumarMeses } from "@/lib/negocio";
-import { borrarTiendaCompleta, cambiarClaveDuenos, crearTienda, faltaColumna, sincronizarTienda } from "@/lib/panel/tiendas";
+import { borrarCarpetaSuelta as borrarCarpeta, borrarCuentaSuelta as borrarCuenta, borrarTiendaCompleta, cambiarClaveDuenos, crearTienda, faltaColumna, sincronizarTienda } from "@/lib/panel/tiendas";
 import type { Cliente, Plan } from "@/lib/panel/types";
 
 export type Resultado = { ok: boolean; mensaje: string } | null;
@@ -263,6 +263,32 @@ export async function borrarTiendaSuelta(tiendaId: number): Promise<Resultado> {
   revalidatePath("/admin", "layout");
   refrescarCache();
   return { ok: true, mensaje: "Tienda borrada." };
+}
+
+export async function borrarCuentaSuelta(userId: string): Promise<Resultado> {
+  if (!supabaseConfigurado) return MODO_DEMO;
+  try {
+    await exigirAdmin();
+    const e = await borrarCuenta(userId);
+    if (e) return { ok: false, mensaje: e };
+  } catch (e) {
+    return err(e);
+  }
+  revalidatePath("/admin/limpieza");
+  return { ok: true, mensaje: "Cuenta borrada." };
+}
+
+export async function borrarCarpetaSuelta(carpeta: string): Promise<Resultado> {
+  if (!supabaseConfigurado) return MODO_DEMO;
+  try {
+    await exigirAdmin();
+    const e = await borrarCarpeta(carpeta);
+    if (e) return { ok: false, mensaje: e };
+  } catch (e) {
+    return err(e);
+  }
+  revalidatePath("/admin/limpieza");
+  return { ok: true, mensaje: "Imágenes borradas." };
 }
 
 // Pagos ---------------------------------------------------------------------

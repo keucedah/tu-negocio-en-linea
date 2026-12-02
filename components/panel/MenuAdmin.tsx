@@ -14,6 +14,7 @@ const ENLACES = [
   { href: "/admin/planes", texto: "Planes" },
   { href: "/admin/tipos", texto: "Tipos de negocio" },
   { href: "/admin/solicitudes", texto: "Solicitudes" },
+  { href: "/admin/limpieza", texto: "Registros sueltos" },
   { href: "/admin/ajustes", texto: "Ajustes" },
 ];
 
