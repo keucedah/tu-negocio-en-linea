@@ -381,6 +381,7 @@ export default async function Inicio() {
                   );
                 })}
               </Revelar>
+              <p className="mt-3 text-center text-xs text-gray-500">Se cobra en USD con tarjeta; el monto en lempiras es aproximado y tu banco hace la conversión.</p>
 
               <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-marca-500 to-marca-600 p-5 text-white sm:flex-row sm:items-center">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30"><IcoBolsa className="h-8 w-8" /></span>

@@ -196,6 +196,7 @@ export default function SeccionPlan({ tiendaId, correo, planes, estado, checkout
             );
           })}
         </ul>
+        <p className="mt-3 text-xs text-gray-500">Se cobra en USD con tarjeta; el monto en lempiras es aproximado y tu banco hace la conversión.</p>
         {aviso && (
           <p className={`mt-4 rounded-lg px-3 py-2 text-sm ${aviso.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{aviso.texto}</p>
         )}
