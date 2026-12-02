@@ -400,7 +400,7 @@ export default async function Inicio() {
                 )}
               </div>
 
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4">
                 <div className="flex items-center gap-4 rounded-2xl bg-white p-4 text-gray-900">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-marino-800 text-white"><IcoGlobo /></span>
                   <div>
@@ -415,10 +415,6 @@ export default async function Inicio() {
                     </p>
                     <p className="text-xs text-gray-600">Registro y gestión de tu dominio propio (por ejemplo: tunegocio.com).{descuentoAnual > 0 && " Sin descuento anual."}</p>
                   </div>
-                </div>
-                <div className="flex items-center gap-3 rounded-2xl bg-yellow-50 p-4 text-sm text-gray-800">
-                  <IcoBolsa className="h-10 w-10 shrink-0 text-gray-800" />
-                  Los precios pueden estar sujetos a cambio dependiendo de la devaluación de la moneda y el incremento en el costo de los servidores y servicios externos (Supabase, dominio, etc.).
                 </div>
               </div>
             </PeriodoPlanes>
