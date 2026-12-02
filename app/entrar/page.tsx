@@ -14,8 +14,8 @@ export default function Entrar() {
         <div className="flex items-center gap-3">
           <Simbolo className="h-12 w-12 shrink-0" />
           <div>
-            <h1 className="text-xl font-bold">Panel de la plataforma</h1>
-            <p className="text-sm text-gray-500">Solo para el administrador. Si tienes una tienda, entra desde la dirección de tu tienda.</p>
+            <h1 className="text-xl font-bold">Entrar</h1>
+            <p className="text-sm text-gray-500">Dueños de tienda y administradores. Si tienes una tienda, te llevamos directo a ella.</p>
           </div>
         </div>
         <label className="block">

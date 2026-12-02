@@ -6,6 +6,8 @@ import CierreInactividad from "@/components/CierreInactividad";
 import { obtenerAdminPanel } from "@/lib/supabase/server";
 import { obtenerAjustes, obtenerSolicitudes } from "@/lib/panel/datos";
 import { supabaseConfigurado } from "@/lib/config";
+import { redirect } from "next/navigation";
+import { tiendasDeUsuario } from "@/lib/panel/mis-tiendas";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Panel de la plataforma", robots: { index: false } };
@@ -14,12 +16,33 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
   let correo = "modo demostración";
   if (supabaseConfigurado) {
     const { user, esAdmin } = await obtenerAdminPanel();
-    if (!user || !esAdmin) {
+    if (!user) redirect("/entrar");
+    if (!esAdmin) {
+      // Dueño de tienda que entró por aquí: a su tienda
+      const tiendas = await tiendasDeUsuario(user.id);
+      if (tiendas.length === 1) redirect(`/${tiendas[0].slug}/admin`);
+      if (tiendas.length > 1) {
+        return (
+          <div className="mx-auto max-w-lg px-4 py-16 text-center">
+            <h1 className="text-xl font-bold">Elige tu tienda</h1>
+            <ul className="mt-4 space-y-2">
+              {tiendas.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/${t.slug}/admin`} className="boton-primario w-full">{t.nombre_tienda}</Link>
+                </li>
+              ))}
+            </ul>
+            <form action={cerrarSesion} className="mt-4">
+              <button className="boton-secundario">Cerrar sesión</button>
+            </form>
+          </div>
+        );
+      }
       return (
         <div className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-xl font-bold">Sin permisos de administrador</h1>
           <p className="mt-2 text-gray-600">
-            Tu cuenta no está en la lista de administradores del panel de clientes. Revisa el paso 3 del manual (tabla <code>panel_admins</code>).
+            Esta cuenta no es administradora de la plataforma ni dueña de ninguna tienda. Si tienes una tienda, entra con el correo con que la registraste.
           </p>
           <form action={cerrarSesion} className="mt-4">
             <button className="boton-secundario">Cerrar sesión</button>

@@ -118,6 +118,7 @@ export default async function Inicio() {
             <a href="#funciones" className="hover:text-white">Funciones</a>
             <a href="#planes" className="hover:text-white">Planes</a>
             <a href="#contacto" className="hover:text-white">Contacto</a>
+            <Link href="/entrar" className="rounded-lg border border-white/30 px-3 py-1.5 hover:bg-white/10 hover:text-white">Entrar a mi tienda</Link>
           </nav>
           <div className="flex shrink-0 items-center gap-2">
             {/* En el celular el menú no se ve: "Ver tiendas" queda como botón */}
@@ -470,9 +471,8 @@ export default async function Inicio() {
           <Link href="/privacidad" className="hover:text-white hover:underline">Política de privacidad</Link>
           <Link href="/terminos" className="hover:text-white hover:underline">Términos y condiciones</Link>
         </p>
-        {/* Acceso discreto para el administrador */}
-        <Link href="/entrar" className="mt-3 inline-block text-xs uppercase tracking-wider text-gray-600 hover:text-gray-300">
-          Entrar
+        <Link href="/entrar" className="mt-3 inline-block text-sm font-semibold text-gray-300 hover:text-white hover:underline">
+          Entrar a mi tienda
         </Link>
       </footer>
     </div>
