@@ -272,7 +272,7 @@ export default function SolicitarPlan({ planes, rubros, whatsapp, precioInstalac
                 </label>
 
                 <div className="rounded-xl bg-gray-50 p-3 text-sm">
-                  {conUsd && <p className="mb-1 text-xs text-gray-500">Precios en dólares. Tu banco lo convierte a Lempiras con su tipo de cambio.</p>}
+                  {conUsd && <p className="mb-1 text-xs text-gray-500">Precios en dólares. Tu banco lo convierte a tu moneda con su tipo de cambio.</p>}
                   {d.terminar && (
                   <div className="flex justify-between gap-2">
                     <span>Te la terminamos (pago único){promo && <span className="ml-1 rounded bg-yellow-200 px-1 text-xs font-bold text-yellow-900">-{promo.porcentaje} %</span>}</span>
