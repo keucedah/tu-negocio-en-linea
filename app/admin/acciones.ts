@@ -9,7 +9,7 @@ import { obtenerAdminPanel } from "@/lib/supabase/server";
 import { supabaseConfigurado } from "@/lib/config";
 import { normalizarCelular } from "@/lib/telefono";
 import { hoy, sumarMeses } from "@/lib/negocio";
-import { borrarCuentaSiHuerfana, cambiarClaveDuenos, crearTienda, faltaColumna, sincronizarTienda, suspenderTienda } from "@/lib/panel/tiendas";
+import { borrarTiendaCompleta, cambiarClaveDuenos, crearTienda, faltaColumna, sincronizarTienda } from "@/lib/panel/tiendas";
 import type { Cliente, Plan } from "@/lib/panel/types";
 
 export type Resultado = { ok: boolean; mensaje: string } | null;
@@ -232,20 +232,37 @@ export async function eliminarCliente(id: number): Promise<Resultado> {
   try {
     const supabase = await exigirAdmin();
     const { data: c } = await supabase.from("clientes").select("tienda_id").eq("id", id).maybeSingle();
-    await suspenderTienda(c?.tienda_id ?? null);
-    // 3.4.1: las cuentas de los dueños se borran (si no tienen otra tienda) para poder reusar el correo
-    const { data: duenos } = c?.tienda_id
-      ? await supabase.from("tienda_admins").select("user_id").eq("tienda_id", c.tienda_id)
-      : { data: [] as { user_id: string }[] };
+    // 3.4.3: se borra todo: tienda, productos, imágenes y la cuenta del dueño (si no tiene otra tienda).
+    // Los pagos en línea (Freemius) se conservan sin cliente para el historial.
+    if (c?.tienda_id) {
+      const e = await borrarTiendaCompleta(c.tienda_id);
+      if (e) return { ok: false, mensaje: e };
+    }
     const { error } = await supabase.from("clientes").delete().eq("id", id);
     if (error) return { ok: false, mensaje: error.message };
-    for (const d of duenos ?? []) await borrarCuentaSiHuerfana(d.user_id, c?.tienda_id);
   } catch (e) {
     return err(e);
   }
   revalidatePath("/admin", "layout");
   refrescarCache();
   redirect("/admin");
+}
+
+/** Borra una tienda que quedó sin ficha de cliente (3.4.3). */
+export async function borrarTiendaSuelta(tiendaId: number): Promise<Resultado> {
+  if (!supabaseConfigurado) return MODO_DEMO;
+  try {
+    const supabase = await exigirAdmin();
+    const { count } = await supabase.from("clientes").select("id", { count: "exact", head: true }).eq("tienda_id", tiendaId);
+    if (count) return { ok: false, mensaje: "Esa tienda tiene cliente: bórrala desde su ficha." };
+    const e = await borrarTiendaCompleta(tiendaId);
+    if (e) return { ok: false, mensaje: e };
+  } catch (e) {
+    return err(e);
+  }
+  revalidatePath("/admin", "layout");
+  refrescarCache();
+  return { ok: true, mensaje: "Tienda borrada." };
 }
 
 // Pagos ---------------------------------------------------------------------

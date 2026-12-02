@@ -80,7 +80,7 @@ export default async function FichaCliente({ params, searchParams }: { params: P
             )}
             <BotonAccion
               accion={eliminarCliente.bind(null, cliente.id)}
-              confirmacion={`¿Eliminar a “${cliente.negocio}” y todo su historial de pagos? Esto no se puede deshacer.${cliente.tienda_id ? " Su tienda quedará suspendida (sus productos no se borran)." : ""}`}
+              confirmacion={`¿Eliminar a “${cliente.negocio}” y su historial de pagos manuales? Esto no se puede deshacer.${cliente.tienda_id ? " También se borra su tienda con productos e imágenes, y la cuenta del dueño si no tiene otra tienda." : ""} Los pagos en línea se conservan para tus informes.`}
               className="boton-peligro"
             >
               Eliminar cliente

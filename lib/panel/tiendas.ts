@@ -225,3 +225,60 @@ export async function borrarCuentaSiHuerfana(userId: string, menosTienda?: numbe
   const { error } = await sb.auth.admin.deleteUser(userId);
   return !error;
 }
+
+const BUCKET_IMAGENES = "imagenes";
+
+/** Todas las imágenes de la carpeta de la tienda ("12/…"), también las de subcarpetas. */
+async function imagenesDeTienda(sb: ReturnType<typeof crearClienteServicio>, carpeta: string, nivel = 0): Promise<string[]> {
+  const rutas: string[] = [];
+  for (let offset = 0; offset < 5000; offset += 1000) {
+    const { data } = await sb.storage.from(BUCKET_IMAGENES).list(carpeta, { limit: 1000, offset });
+    if (!data?.length) break;
+    for (const o of data) {
+      const ruta = `${carpeta}/${o.name}`;
+      if (o.id) rutas.push(ruta);
+      else if (nivel < 3) rutas.push(...(await imagenesDeTienda(sb, ruta, nivel + 1)));
+    }
+    if (data.length < 1000) break;
+  }
+  return rutas;
+}
+
+/**
+ * Borra una tienda por completo (3.4.3): imágenes, la tienda (con sus productos, categorías y dueños,
+ * por "on delete cascade") y las cuentas de los dueños que ya no tengan otra tienda. Su dirección queda libre.
+ * Devuelve null si todo salió bien, o el error.
+ */
+export async function borrarTiendaCompleta(tiendaId: number): Promise<string | null> {
+  if (!servicioConfigurado) return "Falta la variable SUPABASE_SERVICE_ROLE_KEY en Vercel.";
+  const sb = crearClienteServicio();
+  const { data: duenos } = await sb.from("tienda_admins").select("user_id").eq("tienda_id", tiendaId);
+  const fotos = await imagenesDeTienda(sb, String(tiendaId));
+  for (let i = 0; i < fotos.length; i += 100) await sb.storage.from(BUCKET_IMAGENES).remove(fotos.slice(i, i + 100));
+  // Si un cliente apunta a esta tienda, se desliga primero
+  await sb.from("clientes").update({ tienda_id: null }).eq("tienda_id", tiendaId);
+  const { error } = await sb.from("tiendas").delete().eq("id", tiendaId);
+  if (error) return "No se pudo borrar la tienda: " + error.message;
+  for (const d of duenos ?? []) await borrarCuentaSiHuerfana(d.user_id, tiendaId);
+  return null;
+}
+
+export type TiendaSinCliente = { id: number; slug: string; nombre_tienda: string; productos: number };
+
+/** Tiendas que ya no tienen ficha de cliente (quedaron de clientes borrados antes de la 3.4.3). */
+export async function tiendasSinCliente(): Promise<TiendaSinCliente[]> {
+  if (!servicioConfigurado) return [];
+  const sb = crearClienteServicio();
+  const [{ data: tiendas }, { data: usadas }] = await Promise.all([
+    sb.from("tiendas").select("id, slug, nombre_tienda").order("id").returns<{ id: number; slug: string; nombre_tienda: string }[]>(),
+    sb.from("clientes").select("tienda_id").not("tienda_id", "is", null).returns<{ tienda_id: number }[]>(),
+  ]);
+  const conCliente = new Set((usadas ?? []).map((u) => u.tienda_id));
+  const sueltas = (tiendas ?? []).filter((t) => !conCliente.has(t.id));
+  return Promise.all(
+    sueltas.map(async (t) => {
+      const { count } = await sb.from("productos").select("id", { count: "exact", head: true }).eq("tienda_id", t.id);
+      return { ...t, productos: count ?? 0 };
+    }),
+  );
+}

@@ -6,27 +6,9 @@ import { crearClienteServicio } from "@/lib/supabase/servicio";
 import { servicioConfigurado } from "@/lib/config";
 import { DIAS_PRUEBA } from "@/lib/prueba";
 import { refrescarCache } from "@/lib/cache";
+import { borrarTiendaCompleta } from "@/lib/panel/tiendas";
 
 export const dynamic = "force-dynamic";
-
-const BUCKET = "imagenes";
-type Sb = ReturnType<typeof crearClienteServicio>;
-
-/** Todas las imágenes de la carpeta de la tienda ("12/…"), también las de subcarpetas. */
-async function imagenesDe(sb: Sb, carpeta: string, nivel = 0): Promise<string[]> {
-  const rutas: string[] = [];
-  for (let offset = 0; offset < 5000; offset += 1000) {
-    const { data } = await sb.storage.from(BUCKET).list(carpeta, { limit: 1000, offset });
-    if (!data?.length) break;
-    for (const o of data) {
-      const ruta = `${carpeta}/${o.name}`;
-      if (o.id) rutas.push(ruta); // archivo
-      else if (nivel < 3) rutas.push(...(await imagenesDe(sb, ruta, nivel + 1))); // subcarpeta
-    }
-    if (data.length < 1000) break;
-  }
-  return rutas;
-}
 
 export async function GET(request: Request) {
   const secreto = process.env.CRON_SECRET ?? "";
@@ -51,21 +33,7 @@ export async function GET(request: Request) {
 
   const borradas: string[] = [];
   for (const c of vencidas ?? []) {
-    if (c.tienda_id) {
-      const { data: duenos } = await sb.from("tienda_admins").select("user_id").eq("tienda_id", c.tienda_id);
-      const fotos = await imagenesDe(sb, String(c.tienda_id));
-      for (let i = 0; i < fotos.length; i += 100) await sb.storage.from(BUCKET).remove(fotos.slice(i, i + 100));
-      // Borrar la tienda borra también sus productos, categorías y dueños (on delete cascade)
-      await sb.from("tiendas").delete().eq("id", c.tienda_id);
-      // La cuenta se borra solo si no administra otra tienda ni es administrador de la plataforma
-      for (const d of duenos ?? []) {
-        const [{ count: otras }, { count: admin }] = await Promise.all([
-          sb.from("tienda_admins").select("tienda_id", { count: "exact", head: true }).eq("user_id", d.user_id),
-          sb.from("panel_admins").select("user_id", { count: "exact", head: true }).eq("user_id", d.user_id),
-        ]);
-        if (!otras && !admin) await sb.auth.admin.deleteUser(d.user_id);
-      }
-    }
+    if (c.tienda_id) await borrarTiendaCompleta(c.tienda_id);
     await sb.from("clientes").delete().eq("id", c.id);
     borradas.push(c.negocio);
   }
