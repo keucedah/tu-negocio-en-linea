@@ -74,8 +74,7 @@ export default async function VerificarComisionista({ params }: { params: Promis
           </>
         )}
         <section className="rounded-2xl bg-yellow-50 p-4 text-sm text-yellow-900">
-          <b>Importante:</b> los comisionistas no reciben dinero. Los pagos se hacen solo a {ajustes.nombre_negocio}
-          {admin ? ", y te enviamos los datos para pagar por WhatsApp." : "."}
+          <b>Importante:</b> los comisionistas no reciben dinero. Los pagos se hacen solo a {ajustes.nombre_negocio}, en línea desde nuestra plataforma.
         </section>
         {admin && (
           <a
