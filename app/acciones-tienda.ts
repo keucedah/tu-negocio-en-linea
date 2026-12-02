@@ -83,6 +83,27 @@ function validarImagen(archivo: File | null): string | null {
   return null;
 }
 
+/**
+ * Red de seguridad (3.4.3): el navegador ya reduce las fotos a WebP; si llega una pesada o en otro formato
+ * (navegador viejo, iPhone), aquí se pasa a WebP de 1600 px como máximo, calidad 82 (no se nota la diferencia).
+ * Los GIF se dejan como están (pueden ser animados).
+ */
+const LIGERA = 400 * 1024;
+async function aligerar(archivo: File): Promise<{ datos: File | Buffer; tipo: string }> {
+  if (archivo.type === "image/gif" || (archivo.type === "image/webp" && archivo.size <= LIGERA)) return { datos: archivo, tipo: archivo.type };
+  try {
+    const sharp = (await import("sharp")).default;
+    const webp = await sharp(Buffer.from(await archivo.arrayBuffer()))
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+    return webp.length < archivo.size ? { datos: webp, tipo: "image/webp" } : { datos: archivo, tipo: archivo.type };
+  } catch {
+    return { datos: archivo, tipo: archivo.type };
+  }
+}
+
 // Las imágenes de cada tienda van en su carpeta: "5/abc.webp", "5/marca/logo.png".
 async function subirImagen(
   supabase: Awaited<ReturnType<typeof exigirAdmin>>,
@@ -90,9 +111,10 @@ async function subirImagen(
   archivo: File,
   carpeta = "",
 ) {
-  const ext = archivo.type.split("/")[1].replace("jpeg", "jpg");
+  const { datos, tipo } = await aligerar(archivo);
+  const ext = tipo.split("/")[1].replace("jpeg", "jpg");
   const path = `${tiendaId}/${carpeta}${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, archivo, { contentType: archivo.type });
+  const { error } = await supabase.storage.from(BUCKET).upload(path, datos, { contentType: tipo, cacheControl: "31536000" });
   if (error) throw new Error("No se pudo subir la imagen: " + error.message);
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
   return { imagen_path: path, imagen_url: data.publicUrl };

@@ -5,13 +5,15 @@ import { aFila } from "@/lib/panel/filas";
 import { cuotaMensual, estadoCobro, hoy, lempiras } from "@/lib/negocio";
 import { dolares } from "@/lib/dolares";
 import { tiendasSinCliente } from "@/lib/panel/tiendas";
+import { usoPlataforma } from "@/lib/panel/uso";
+import UsoEspacio from "@/components/panel/UsoEspacio";
 import { resumirPagos } from "@/lib/pagos-freemius";
 import { leerFiltrosInforme, pagosDelInforme } from "@/lib/panel/informe-freemius";
 
 export default async function Clientes({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const { filtro } = await searchParams;
-  const [clientes, planes, ajustes, pagos, tipos, enLinea, sueltas] = await Promise.all([
-    obtenerClientes(), obtenerPlanes(), obtenerAjustes(), obtenerPagos(), obtenerTipos(), pagosDelInforme(leerFiltrosInforme({})), tiendasSinCliente(),
+  const [clientes, planes, ajustes, pagos, tipos, enLinea, sueltas, uso] = await Promise.all([
+    obtenerClientes(), obtenerPlanes(), obtenerAjustes(), obtenerPagos(), obtenerTipos(), pagosDelInforme(leerFiltrosInforme({})), tiendasSinCliente(), usoPlataforma(),
   ]);
   const netoEnLinea = resumirPagos(enLinea?.pagos ?? []).neto;
 
@@ -42,6 +44,8 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
           </Link>
         ))}
       </div>
+
+      <UsoEspacio uso={uso} />
 
       {sueltas.length > 0 && (
         <p className="tarjeta border border-amber-300 bg-amber-50 text-sm text-amber-900">
