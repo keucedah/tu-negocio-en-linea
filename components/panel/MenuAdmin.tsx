@@ -7,7 +7,7 @@ const ENLACES = [
   { href: "/admin", texto: "Clientes" },
   { href: "/admin/pagos", texto: "Pagos" },
   { href: "/admin/pagos-en-linea", texto: "Pagos en línea" },
-  { href: "/admin/mototaxistas", texto: "Mototaxistas" },
+  { href: "/admin/mototaxistas", texto: "Delivery" },
   { href: "/admin/comisionistas", texto: "Comisionistas" },
   { href: "/admin/anuncios", texto: "Anuncios" },
   { href: "/admin/publicidad", texto: "Publicidad" },

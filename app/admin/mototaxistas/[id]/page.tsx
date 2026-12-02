@@ -37,7 +37,7 @@ export default async function FichaMototaxista({ params, searchParams }: { param
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/mototaxistas" className="text-sm text-gray-500 hover:underline">← Volver a mototaxistas</Link>
+        <Link href="/admin/mototaxistas" className="text-sm text-gray-500 hover:underline">← Volver a delivery</Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-4">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full bg-gray-100">
@@ -65,7 +65,7 @@ export default async function FichaMototaxista({ params, searchParams }: { param
         </div>
         {nuevo && (
           <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
-            Mototaxista agregado con el código {m.codigo}. {m.pagado_hasta ? "" : "Registra su primer pago para que salga en las tiendas."}
+            Delivery agregado con el código {m.codigo}. {m.pagado_hasta ? "" : "Registra su primer pago para que salga en las tiendas."}
           </p>
         )}
       </div>
@@ -92,7 +92,7 @@ export default async function FichaMototaxista({ params, searchParams }: { param
               <BotonCopiar texto={enlace} etiqueta="Copiar enlace" />
               <a href={enlace} target="_blank" rel="noopener noreferrer" className="boton-secundario">Abrir</a>
               {numero && (
-                <a href={enlaceWhatsApp(m.codigo_pais, m.celular, `${saludo}Esta es su página de mototaxista, ahí puede ver si está al día: ${enlace}`)} target="_blank" rel="noopener noreferrer" className="boton-whatsapp">
+                <a href={enlaceWhatsApp(m.codigo_pais, m.celular, `${saludo}Esta es su página de delivery, ahí puede ver si está al día: ${enlace}`)} target="_blank" rel="noopener noreferrer" className="boton-whatsapp">
                   Enviarle el enlace
                 </a>
               )}
@@ -183,7 +183,7 @@ export default async function FichaMototaxista({ params, searchParams }: { param
         </div>
 
         <section className="tarjeta lg:self-start">
-          <h2 className="mb-3 text-lg font-bold">Datos del mototaxista</h2>
+          <h2 className="mb-3 text-lg font-bold">Datos del delivery</h2>
           <FormularioMototaxista mototaxista={m} ubicaciones={ubicaciones} cuotaNormal={ajustes.cuota_mototaxi} hoy={h} />
         </section>
       </div>

@@ -16,7 +16,7 @@ export default async function Mototaxistas() {
   if (lista === null) {
     return (
       <div className="tarjeta mx-auto max-w-xl text-center">
-        <h1 className="text-xl font-bold">Mototaxistas</h1>
+        <h1 className="text-xl font-bold">Delivery</h1>
         <p className="mt-2 text-gray-600">
           Para usar esta sección, ejecuta primero <b>actualizacion-2.5.sql</b> en Supabase (proyecto <b>tu-negocio-en-linea</b>) y recarga la página.
         </p>
@@ -80,15 +80,15 @@ export default async function Mototaxistas() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Mototaxistas</h1>
+          <h1 className="text-2xl font-bold">Delivery</h1>
           <p className="text-sm text-gray-600">Salen en el carrito de las tiendas de su municipio. Si su mensualidad vence, dejan de salir hasta que paguen. Cuando se ponen “Ocupado” en su App, salen en gris y no se pueden elegir.</p>
         </div>
-        <Link href="/admin/mototaxistas/nuevo" className="boton-primario">+ Agregar mototaxista</Link>
+        <Link href="/admin/mototaxistas/nuevo" className="boton-primario">+ Agregar delivery</Link>
       </div>
 
       {filas.length === 0 ? (
         <div className="tarjeta text-center text-gray-600">
-          Aún no hay mototaxistas. <Link href="/admin/mototaxistas/nuevo" className="font-semibold text-marca-700 hover:underline">Agrega el primero</Link>.
+          Aún no hay delivery. <Link href="/admin/mototaxistas/nuevo" className="font-semibold text-marca-700 hover:underline">Agrega el primero</Link>.
         </div>
       ) : (
         <ListaMototaxistas filas={filas} municipios={conMototaxis.map((m) => ({ id: m.id, nombre: m.nombre }))} />
@@ -97,7 +97,7 @@ export default async function Mototaxistas() {
       <section className="tarjeta max-w-3xl">
         <h2 className="text-lg font-bold">Municipios</h2>
         <p className="mb-3 text-sm text-gray-600">
-          Los que agregues aquí (o con “+ Nuevo municipio” en un formulario) se pueden elegir para tiendas y mototaxistas. No se repiten aunque los escribas con o sin tilde.
+          Los que agregues aquí (o con “+ Nuevo municipio” en un formulario) se pueden elegir para tiendas y delivery. No se repiten aunque los escribas con o sin tilde.
         </p>
         <GestionMunicipios ubicaciones={ubicaciones} usos={usos} />
       </section>

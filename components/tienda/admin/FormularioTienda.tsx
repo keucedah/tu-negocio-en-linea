@@ -97,18 +97,18 @@ export default function FormularioTienda({ config, accion }: Props) {
       {config.ofrece_mototaxi !== undefined && (
         <div className="space-y-2 rounded-xl border p-3">
           <p className="text-sm">
-            <span className="font-medium">🛺 Enviar con mototaxi: {config.ofrece_mototaxi ? "activado" : "desactivado"}</span>
+            <span className="font-medium">🛺 Enviar con delivery: {config.ofrece_mototaxi ? "activado" : "desactivado"}</span>
             <span className="block text-xs text-gray-500">
-              El cliente elige un mototaxista de tu municipio, que viene a tu tienda por el pedido y se lo lleva. Para cambiarlo, pídeselo a tu proveedor.
+              El cliente elige un delivery de tu municipio, que viene a tu tienda por el pedido y se lo lleva. Para cambiarlo, pídeselo a tu proveedor.
             </span>
           </p>
           <p className="text-xs text-gray-600">
             <b>Dirección de tu tienda:</b> {config.direccion || "sin dirección"}
             {config.municipio?.nombre && ` · ${config.municipio.nombre}`}
-            <span className="block text-gray-500">Sale en el mensaje al mototaxista. Para cambiarla, pídesela a tu proveedor.</span>
+            <span className="block text-gray-500">Sale en el mensaje al delivery. Para cambiarla, pídesela a tu proveedor.</span>
           </p>
           {!config.municipio_id && (
-            <p className="rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">Tu tienda aún no tiene municipio: pídeselo a tu proveedor para que salgan los mototaxistas.</p>
+            <p className="rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">Tu tienda aún no tiene municipio: pídeselo a tu proveedor para que salgan los delivery.</p>
           )}
         </div>
       )}

@@ -107,7 +107,7 @@ export async function guardarCliente(_prev: Resultado, f: FormData): Promise<Res
     };
     // Municipio de su tienda (2.5): solo si el formulario lo trae
     if (f.has("municipio_id")) datos.municipio_id = Number(f.get("municipio_id")) || null;
-    // "Servicio de mototaxi" (2.5.1): solo el administrador lo cambia
+    // "Servicio de delivery" (2.5.1): solo el administrador lo cambia
     if (f.has("campo_mototaxi")) datos.ofrece_mototaxi = f.get("ofrece_mototaxi") === "on";
     // Pago anual con descuento (3.3)
     datos.pago_anual = f.get("pago_anual") === "anual";
@@ -543,7 +543,7 @@ export async function guardarAjustes(_prev: Resultado, f: FormData): Promise<Res
     const cuotaMoto = numero(f, "cuota_mototaxi");
     const cargaExtra = numero(f, "precio_carga_extra");
     if ((cuotaMoto !== null && (Number.isNaN(cuotaMoto) || cuotaMoto < 0)) || (cargaExtra !== null && (Number.isNaN(cargaExtra) || cargaExtra < 0))) {
-      return { ok: false, mensaje: "Revisa la mensualidad de los mototaxistas y el precio de productos adicionales." };
+      return { ok: false, mensaje: "Revisa la mensualidad de los delivery y el precio de productos adicionales." };
     }
     const nuevos25: Record<string, number> = {};
     if (cuotaMoto !== null) nuevos25.cuota_mototaxi = cuotaMoto;

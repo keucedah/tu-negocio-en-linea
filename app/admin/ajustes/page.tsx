@@ -63,7 +63,7 @@ export default async function Ajustes() {
               <span className="mt-1 block text-xs text-gray-500">Se aplica al plan (no al dominio propio) mientras el cliente siga pagando anual. 0 = sin plan anual en la página.</span>
             </label>
             <label className="block">
-              <span className="etiqueta">Mensualidad de cada mototaxista (L)</span>
+              <span className="etiqueta">Mensualidad de cada delivery (L)</span>
               <input name="cuota_mototaxi" inputMode="decimal" defaultValue={a.cuota_mototaxi} className="campo" />
               <span className="mt-1 block text-xs text-gray-500">Los pagos ya registrados conservan su monto.</span>
             </label>

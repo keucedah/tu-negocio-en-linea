@@ -18,7 +18,7 @@ export default async function Privacidad() {
     <Legal ajustes={ajustes} titulo="Política de privacidad">
       <p>
         En {n} cuidamos los datos de las personas que usan la plataforma: los negocios que tienen su tienda en línea, las personas que compran en
-        esas tiendas y los mototaxistas que ofrecen sus servicios. Aquí explicamos qué datos usamos, para qué y qué puedes pedirnos.
+        esas tiendas y los delivery que ofrecen sus servicios. Aquí explicamos qué datos usamos, para qué y qué puedes pedirnos.
       </p>
 
       <h2>1. Quién es el responsable</h2>
@@ -35,9 +35,9 @@ export default async function Privacidad() {
         <li>Tu <b>carrito</b> se guarda solo en tu propio teléfono o computadora, para que no lo pierdas si cierras la página.</li>
         <li>
           Al enviar tu pedido, el mensaje (productos, tu nombre, dirección y comentario si los escribes) sale <b>directo por WhatsApp</b> a la tienda
-          o al mototaxista que elegiste. Nosotros no recibimos ni guardamos ese mensaje.
+          o al delivery que elegiste. Nosotros no recibimos ni guardamos ese mensaje.
         </li>
-        <li>Solo contamos cuántas veces eligen a cada mototaxista y cuántas veces se ve o se toca un anuncio, sin saber quién fue.</li>
+        <li>Solo contamos cuántas veces eligen a cada delivery y cuántas veces se ve o se toca un anuncio, sin saber quién fue.</li>
       </ul>
       <h3>Si pides una demostración</h3>
       <p>Tu nombre, el nombre de tu negocio, tu celular y tu mensaje, para responderte por WhatsApp.</p>
@@ -48,7 +48,7 @@ export default async function Privacidad() {
         <li>Tu plan, tus pagos y tus recibos.</li>
         <li>Lo que publicas en tu tienda: logo, banners, productos, fotos, precios y textos. Esto es público para que tus clientes lo vean.</li>
       </ul>
-      <h3>Si eres mototaxista</h3>
+      <h3>Si eres delivery</h3>
       <ul>
         <li>Nombre, celular, número de identidad, dirección, municipio, número de mototaxi, tu foto y la de tu mototaxi, y tus pagos.</li>
         <li>
@@ -65,7 +65,7 @@ export default async function Privacidad() {
 
       <h2>3. Para qué los usamos</h2>
       <ul>
-        <li>Dar el servicio: mostrar las tiendas, sus productos y los mototaxistas disponibles.</li>
+        <li>Dar el servicio: mostrar las tiendas, sus productos y los delivery disponibles.</li>
         <li>Atender solicitudes, dar soporte y avisar de cambios en el servicio.</li>
         <li>Cobrar las mensualidades, enviar recordatorios y recibos por WhatsApp.</li>
         <li>Mantener la plataforma segura y funcionando.</li>
@@ -82,7 +82,7 @@ export default async function Privacidad() {
 
       <h2>5. Cuánto tiempo los guardamos</h2>
       <ul>
-        <li>Los datos de una tienda o de un mototaxista, mientras use el servicio. Si lo deja, los guardamos hasta un año por si vuelve y luego se borran. Si pide que se borren antes, lo hacemos.</li>
+        <li>Los datos de una tienda o de un delivery, mientras use el servicio. Si lo deja, los guardamos hasta un año por si vuelve y luego se borran. Si pide que se borren antes, lo hacemos.</li>
         <li>Los pagos y recibos, el tiempo que pidan las leyes de Honduras para registros de cobro.</li>
         <li>Las solicitudes de demostración, hasta un año.</li>
       </ul>
@@ -90,23 +90,23 @@ export default async function Privacidad() {
       <h2>6. Lo que puedes pedirnos</h2>
       <p>
         Puedes pedir <b>ver</b> los datos que tenemos de ti, <b>corregirlos</b>, <b>borrarlos</b> o que <b>dejemos de publicarlos</b>
-        (por ejemplo, un mototaxista que ya no quiere salir en las tiendas). Escríbenos por WhatsApp o por correo y te respondemos en un plazo
+        (por ejemplo, un delivery que ya no quiere salir en las tiendas). Escríbenos por WhatsApp o por correo y te respondemos en un plazo
         máximo de 15 días. Para cuidar tus datos, podemos pedirte que confirmes que eres tú.
       </p>
 
       <h2>7. Seguridad</h2>
       <p>
         Las conexiones van cifradas (https), las contraseñas se guardan cifradas y cada persona solo puede ver y cambiar lo suyo: un dueño solo
-        su tienda y un mototaxista solo sus datos. El enlace personal de cada mototaxista es privado; si se pierde, se cambia por uno nuevo.
+        su tienda y un delivery solo sus datos. El enlace personal de cada delivery es privado; si se pierde, se cambia por uno nuevo.
       </p>
 
       <h2>8. Menores de edad</h2>
-      <p>Las cuentas de tienda y de mototaxista son solo para mayores de 18 años.</p>
+      <p>Las cuentas de tienda y de delivery son solo para mayores de 18 años.</p>
 
       <h2>9. Cambios a esta política</h2>
       <p>
         Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. Si el cambio es importante, avisaremos por WhatsApp a los
-        negocios y mototaxistas.
+        negocios y delivery.
       </p>
       <p>
         Lee también los <Link href="/terminos">Términos y condiciones</Link>.

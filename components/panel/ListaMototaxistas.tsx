@@ -79,7 +79,7 @@ export default function ListaMototaxistas({ filas, municipios }: { filas: FilaMo
       </div>
 
       {visibles.length === 0 ? (
-        <p className="rounded-2xl border bg-white p-8 text-center text-gray-500">No hay mototaxistas con ese filtro.</p>
+        <p className="rounded-2xl border bg-white p-8 text-center text-gray-500">No hay delivery con ese filtro.</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {visibles.map((m) => (

@@ -93,7 +93,7 @@ export async function eliminarMunicipio(id: number): Promise<Resultado> {
       supabase.from("mototaxistas").select("id", { count: "exact", head: true }).contains("municipios_extra", [id]),
     ]);
     const usos = (t.count ?? 0) + (c.count ?? 0) + (m.count ?? 0) + (x.count ?? 0);
-    if (usos) return { ok: false, mensaje: "Hay tiendas o mototaxistas en este municipio. Cámbialos primero." };
+    if (usos) return { ok: false, mensaje: "Hay tiendas o delivery en este municipio. Cámbialos primero." };
     const { error } = await supabase.from("municipios").delete().eq("id", id);
     if (error) return { ok: false, mensaje: error.message };
     listo();
@@ -103,7 +103,7 @@ export async function eliminarMunicipio(id: number): Promise<Resultado> {
   }
 }
 
-// Mototaxistas -------------------------------------------------------------------
+// Delivery -------------------------------------------------------------------
 
 async function subirFoto(supabase: Supabase, archivo: File, subidas: string[]) {
   const webp = await aWebp(archivo, 900);
@@ -123,10 +123,10 @@ export async function guardarMototaxista(_prev: Resultado, f: FormData): Promise
     supabase = await exigirAdmin();
     const id = Number(f.get("id")) || null;
     const nombre = texto(f, "nombre", 80);
-    if (!nombre) return { ok: false, mensaje: "Escribe el nombre del mototaxista." };
+    if (!nombre) return { ok: false, mensaje: "Escribe el nombre del delivery." };
     const cel = normalizarCelular(texto(f, "codigo_pais", 4) || "504", texto(f, "celular", 30));
     if (!cel.ok) return { ok: false, mensaje: cel.error };
-    if (!cel.nacional) return { ok: false, mensaje: "Escribe el celular del mototaxista: ahí le llegan los pedidos." };
+    if (!cel.nacional) return { ok: false, mensaje: "Escribe el celular del delivery: ahí le llegan los pedidos." };
     const municipio_id = Number(f.get("municipio_id")) || null;
     if (!municipio_id) return { ok: false, mensaje: "Elige el municipio donde trabaja." };
     const extra = [...new Set(f.getAll("municipios_extra").map(Number).filter((n) => Number.isInteger(n) && n > 0 && n !== municipio_id))];
@@ -135,13 +135,13 @@ export async function guardarMototaxista(_prev: Resultado, f: FormData): Promise
 
     const foto = archivoDe(f, "foto");
     const fotoMoto = archivoDe(f, "foto_moto");
-    const errImg = revisarImagen(foto, "La foto del mototaxista") ?? revisarImagen(fotoMoto, "La foto de la mototaxi");
+    const errImg = revisarImagen(foto, "La foto del delivery") ?? revisarImagen(fotoMoto, "La foto de la mototaxi");
     if (errImg) return { ok: false, mensaje: errImg };
 
     const anterior = id
       ? (await supabase.from("mototaxistas").select("foto_path, foto_moto_path, acepto_publicar, acepto_fecha").eq("id", id).maybeSingle()).data
       : null;
-    if (id && !anterior) return { ok: false, mensaje: "No se encontró el mototaxista." };
+    if (id && !anterior) return { ok: false, mensaje: "No se encontró el delivery." };
 
     const acepto = f.get("acepto_publicar") === "on";
     const datos: Record<string, unknown> = {
@@ -228,7 +228,7 @@ export async function nuevoEnlaceMototaxista(id: number): Promise<Resultado> {
   }
 }
 
-// Pagos de los mototaxistas -----------------------------------------------------------
+// Pagos de los delivery -----------------------------------------------------------
 
 export async function registrarPagoMototaxi(_prev: Resultado, f: FormData): Promise<Resultado> {
   if (!supabaseConfigurado) return MODO_DEMO;
@@ -240,7 +240,7 @@ export async function registrarPagoMototaxi(_prev: Resultado, f: FormData): Prom
     const meses = Math.min(24, Math.max(1, Math.trunc(Number(f.get("meses")) || 1)));
     const fechaPago = fecha(f, "fecha") ?? hoy();
     const { data: m } = await supabase.from("mototaxistas").select("pagado_hasta").eq("id", id).maybeSingle();
-    if (!m) return { ok: false, mensaje: "No se encontró el mototaxista." };
+    if (!m) return { ok: false, mensaje: "No se encontró el delivery." };
     // Si estaba al día, se suma desde su fecha; si estaba vencido, desde el día que paga
     const base = m.pagado_hasta && m.pagado_hasta >= fechaPago ? m.pagado_hasta : fechaPago;
     const pagadoHasta = sumarMeses(base, meses);
