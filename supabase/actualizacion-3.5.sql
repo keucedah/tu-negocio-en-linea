@@ -101,6 +101,18 @@ update public.tiendas t
  where c.tienda_id = t.id and c.registro_propio and c.plan_id is null and c.fs_license_id is null
    and c.estado = 'activo' and (not t.activa or t.nombre_plan <> 'Gratis');
 
+-- Quien pagó en línea y dejó de pagar (vencido, cancelado o reembolsado) ya no queda suspendido:
+-- pasa a Gratis y su tienda sigue activa. Solo el administrador suspende a mano.
+update public.clientes
+   set estado = 'activo', plan_id = null, limite_personalizado = 5, actualizado_en = now()
+ where fs_license_id is not null and estado = 'suspendido'
+   and (fs_reembolsada or (fs_vence is not null and fs_vence < now()));
+update public.tiendas t
+   set activa = true, nombre_plan = 'Gratis', limite_productos = 5
+  from public.clientes c
+ where c.tienda_id = t.id and c.fs_license_id is not null and c.plan_id is null
+   and c.estado = 'activo' and c.limite_personalizado = 5 and (not t.activa or t.nombre_plan <> 'Gratis');
+
 -- Prioridad de todas las tiendas que ya existen
 update public.tiendas t set prioridad = public.prioridad_plan(c.plan_id, c.estado)
   from public.clientes c
@@ -145,6 +157,110 @@ create policy "comprador borra lo suyo" on public.compradores
   for delete to authenticated using (user_id = (select auth.uid()));
 
 -- ===========================================================================
+-- 7) Productos que pasan del límite del plan (por ejemplo, al bajar a Gratis): no se borran, se ocultan.
+--    Quedan a la vista los más nuevos hasta el límite (5 en Gratis); los demás no salen en la tienda,
+--    en /tiendas ni en la App. El dueño los sigue viendo en su panel. Al pagar un plan (o al borrar
+--    productos visibles) vuelven a aparecer solos.
+-- ===========================================================================
+alter table public.productos add column if not exists oculto_plan boolean not null default false;
+create index if not exists productos_oculto_plan_idx on public.productos (tienda_id) where oculto_plan;
+
+create or replace function public.ajustar_productos_visibles(p_tienda bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_lim integer;
+begin
+  select limite_productos into v_lim from public.tiendas where id = p_tienda;
+  if v_lim is null then return; end if;
+  with orden as (
+    select id, row_number() over (order by creado_en desc, id desc) > v_lim as ocultar
+      from public.productos where tienda_id = p_tienda
+  ), cambio as (
+    update public.productos p set oculto_plan = o.ocultar
+      from orden o
+     where o.id = p.id and p.oculto_plan <> o.ocultar
+    returning p.id, p.oculto_plan
+  ), avisar as (
+    -- La App quita los que se ocultan (como si se hubieran borrado)
+    insert into public.app_borrados (tabla, registro_id)
+    select 'productos', id from cambio where oculto_plan
+    returning 1
+  )
+  -- Los que vuelven a verse ya no cuentan como borrados (la App los baja otra vez)
+  delete from public.app_borrados b
+   using cambio c
+   where not c.oculto_plan and b.tabla = 'productos' and b.registro_id = c.id;
+end $$;
+revoke execute on function public.ajustar_productos_visibles(bigint) from public, anon, authenticated;
+
+create or replace function public.tienda_limite_cambio()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.ajustar_productos_visibles(new.id);
+  return null;
+end $$;
+revoke execute on function public.tienda_limite_cambio() from public, anon, authenticated;
+drop trigger if exists tienda_limite_cambio on public.tiendas;
+create trigger tienda_limite_cambio after update of limite_productos on public.tiendas
+  for each row when (new.limite_productos is distinct from old.limite_productos)
+  execute function public.tienda_limite_cambio();
+
+-- Si el dueño borra un producto visible y tiene ocultos, el más nuevo de los ocultos vuelve a verse
+create or replace function public.producto_borrado_ajustar()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if not old.oculto_plan and exists (select 1 from public.productos where tienda_id = old.tienda_id and oculto_plan) then
+    perform public.ajustar_productos_visibles(old.tienda_id);
+  end if;
+  return null;
+end $$;
+revoke execute on function public.producto_borrado_ajustar() from public, anon, authenticated;
+drop trigger if exists producto_borrado_ajustar on public.productos;
+create trigger producto_borrado_ajustar after delete on public.productos
+  for each row execute function public.producto_borrado_ajustar();
+
+-- El público no ve los ocultos; el dueño sí (en su panel)
+drop policy if exists "catalogo publico productos" on public.productos;
+create policy "catalogo publico productos" on public.productos for select
+  using (
+    (not oculto_plan and exists (select 1 from public.tiendas t where t.id = productos.tienda_id and t.activa))
+    or tienda_id in (select public.tiendas_administradas())
+  );
+
+-- Ajusta ahora las tiendas que ya pasan de su límite
+select public.ajustar_productos_visibles(t.id)
+  from public.tiendas t
+ where (select count(*) from public.productos p where p.tienda_id = t.id) > t.limite_productos
+    or exists (select 1 from public.productos p where p.tienda_id = t.id and p.oculto_plan);
+
+-- App: los productos ocultos no se mandan
+create or replace function public.app_productos(
+  p_desde timestamptz default null,
+  p_despues_de bigint default 0,
+  p_limite integer default 2000
+)
+returns table (
+  id bigint, tienda_id bigint, categoria_id bigint, nombre text, descripcion text,
+  precio numeric, tallas text[], imagen_url text, imagen_mini_url text,
+  destacado boolean, orden_destacado smallint, creado_en timestamptz, actualizado_en timestamptz
+)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.tienda_id, p.categoria_id, p.nombre, p.descripcion,
+         p.precio, p.tallas, p.imagen_url, p.imagen_mini_url,
+         p.destacado, p.orden_destacado, p.creado_en, p.actualizado_en
+    from public.productos p
+    join public.tiendas t on t.id = p.tienda_id and t.activa
+   where p.id > coalesce(p_despues_de, 0)
+     and not p.oculto_plan
+     and (p_desde is null or p_desde < now() - interval '85 days'
+          or p.actualizado_en > p_desde - interval '5 minutes')
+   order by p.id
+   limit least(greatest(coalesce(p_limite, 2000), 1), 5000);
+$$;
+revoke execute on function public.app_productos(timestamptz, bigint, integer) from public;
+grant execute on function public.app_productos(timestamptz, bigint, integer) to anon, authenticated;
+
+-- ===========================================================================
 -- 5) Lista pública de tiendas (sitio.com/tiendas) en orden de plan
 -- ===========================================================================
 drop function if exists public.directorio_tiendas();
@@ -156,7 +272,7 @@ returns table (
 language sql stable security definer set search_path = '' as $$
   select t.id, t.slug, t.nombre_tienda, t.logo_url, t.color_principal, t.color_encabezado,
          t.tipo_negocio_id, t.tipo_negocio_otro, t.municipio_id,
-         (select count(*) from public.productos p where p.tienda_id = t.id), t.prioridad
+         (select count(*) from public.productos p where p.tienda_id = t.id and not p.oculto_plan), t.prioridad
     from public.tiendas t
    where t.activa
    order by t.prioridad desc, t.nombre_tienda, t.id;
@@ -171,7 +287,8 @@ language sql stable security definer set search_path = '' as $$
   select p.id, p.tienda_id, p.nombre, p.precio, p.imagen_mini_url, p.imagen_url
     from public.productos p
     join public.tiendas t on t.id = p.tienda_id and t.activa
-   where char_length(btrim(translate(coalesce(p_texto, ''), '%_\', '   '))) >= 2
+   where not p.oculto_plan
+     and char_length(btrim(translate(coalesce(p_texto, ''), '%_\', '   '))) >= 2
      and p.nombre_busqueda like '%' || btrim(translate(public.texto_busqueda(p_texto), '%_\', '   ')) || '%'
      and (p_tiendas is null or p.tienda_id = any (p_tiendas))
    order by t.prioridad desc, p.precio asc nulls last, p.id
@@ -181,7 +298,7 @@ revoke execute on function public.directorio_buscar(text, bigint[], integer) fro
 grant execute on function public.directorio_buscar(text, bigint[], integer) to anon, authenticated;
 
 -- ===========================================================================
--- 6) App para todos: las tiendas llegan con su prioridad y su ubicación escrita
+-- 6) App para todos: las tiendas llegan con su prioridad y su ubicación escrita (y sin los productos ocultos)
 -- ===========================================================================
 create or replace function public.app_datos(p_desde timestamptz default null)
 returns jsonb
@@ -261,7 +378,7 @@ begin
     -- Cuántos productos cambiaron (para saber cuántas páginas pedir a app_productos)
     'productos_cambiados', (
       select count(*) from public.productos p join public.tiendas t on t.id = p.tienda_id and t.activa
-       where p.actualizado_en > v_desde),
+       where p.actualizado_en > v_desde and not p.oculto_plan),
 
     -- Mototaxistas visibles: activos, aceptaron publicar y al día con su pago.
     -- ocupado_hasta: si es mayor que la hora actual, está Ocupado.

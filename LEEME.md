@@ -18,6 +18,13 @@ Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel).
   diaria (`/api/limpiar-pruebas` y el cron de `vercel.json`). Al pagar un plan, el límite sube al de su plan, como antes.
 - **Los que estaban en la prueba de 7 días pasan a Gratis:** el SQL activa a los clientes que se registraron solos, sin
   plan y sin licencia de Freemius, y publica su tienda con 5 productos. Los que pagaron y se les venció siguen suspendidos.
+- **Si deja de pagar, pasa a Gratis (no se suspende):** cuando la suscripción de Freemius vence, se cancela o se
+  reembolsa, el cliente queda *activo* en Gratis y su tienda sigue pública. Solo el administrador suspende a mano.
+  El SQL pasa a Gratis a los que ya estaban suspendidos por falta de pago en línea.
+- **Productos de más se ocultan, no se borran:** si una tienda tiene más productos que su plan (por ejemplo 8 en Gratis),
+  se ven los más nuevos hasta el límite y los demás quedan ocultos para los visitantes, `/tiendas` y la App. El dueño
+  los sigue viendo en su panel con un aviso. Al pagar un plan vuelven a verse todos; si borra uno visible, aparece el
+  siguiente oculto. Mientras pase del límite no puede agregar productos nuevos.
 - **Orden por plan:** cada tienda tiene una *prioridad* que se calcula sola con el precio de su plan (el plan más alto
   primero, luego Pro, luego los planes inferiores y al final las gratis). Se usa en la lista de tiendas (`/tiendas`),
   en el buscador de productos (primero las tiendas de plan más alto y luego el precio más bajo) y en la App para todos.
