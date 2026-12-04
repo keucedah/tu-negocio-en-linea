@@ -179,9 +179,13 @@ export type Anuncio = {
   creado_en: string;
 };
 
-export type Departamento = { id: number; nombre: string };
-export type Municipio = { id: number; departamento_id: number; nombre: string };
-export type Ubicaciones = { departamentos: Departamento[]; municipios: Municipio[] };
+/** País con lista de departamentos y municipios (3.6). codigo_tel es el código de teléfono (504). */
+export type Pais = { codigo: string; nombre: string; codigo_tel: string; etiqueta_region: string; etiqueta_ciudad: string };
+/** pais: código del país (HN, GT, SV, NI, CR). */
+export type Departamento = { id: number; nombre: string; pais?: string };
+/** grupo: en El Salvador, el municipio al que pertenece el distrito. oficial: de la lista (no agregado a mano). */
+export type Municipio = { id: number; departamento_id: number; nombre: string; grupo?: string | null; oficial?: boolean };
+export type Ubicaciones = { paises?: Pais[]; departamentos: Departamento[]; municipios: Municipio[] };
 
 /** Delivery registrado por el administrador (2.5). La identidad nunca sale en las tiendas. */
 export type Mototaxista = {

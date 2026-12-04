@@ -39,6 +39,8 @@ export type DatosComprador = {
   codigo_pais: string;
   celular: string;
   departamento_id?: number | null;
+  /** 3.6: municipio elegido de la lista. */
+  municipio_id?: number | null;
   region?: string;
   ciudad: string;
   aldea?: string;
@@ -73,7 +75,7 @@ export async function filaComprador(d: DatosComprador): Promise<{ ok: true; fila
   const cel = normalizarCelular(d.codigo_pais || "504", String(d.celular ?? ""));
   if (!cel.ok) return { ok: false, mensaje: cel.error };
   if (!cel.nacional) return { ok: false, mensaje: "Escribe tu celular." };
-  const u = await resolverUbicacion({ codigoPais: cel.codigo, departamentoId: d.departamento_id, region: d.region, ciudad: d.ciudad, aldea: d.aldea });
+  const u = await resolverUbicacion({ codigoPais: cel.codigo, departamentoId: d.departamento_id, municipioId: d.municipio_id, region: d.region, ciudad: d.ciudad, aldea: d.aldea });
   if (!u.ok) return { ok: false, mensaje: u.mensaje };
   if (!direccion) return { ok: false, mensaje: "Escribe tu dirección para la entrega." };
   if (!referencia) return { ok: false, mensaje: "Escribe una referencia para encontrar tu casa (por ejemplo: frente a la iglesia)." };

@@ -19,7 +19,7 @@ export async function registrarse(_prev: ResultadoRegistro, f: FormData): Promis
   if (texto(f, "sitio_web", 200)) return null; // campo trampa: solo lo llenan los robots
 
   const valores: ValoresRegistro = {};
-  for (const k of ["negocio", "slug", "contacto", "codigo_pais", "celular", "correo", "departamento_id", "region", "ciudad", "aldea"]) {
+  for (const k of ["negocio", "slug", "contacto", "codigo_pais", "celular", "correo", "departamento_id", "municipio_id", "region", "ciudad", "aldea"]) {
     valores[k] = texto(f, k, 120);
   }
   const sitio = await urlSitio();
@@ -35,6 +35,7 @@ export async function registrarse(_prev: ResultadoRegistro, f: FormData): Promis
       clave2: String(f.get("clave2") ?? ""),
       acepto: f.get("acepto") === "on",
       departamento_id: Number(valores.departamento_id) || null,
+      municipio_id: Number(valores.municipio_id) || null,
       region: valores.region,
       ciudad: valores.ciudad,
       aldea: valores.aldea,

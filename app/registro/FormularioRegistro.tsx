@@ -7,6 +7,7 @@ import { Simbolo } from "@/components/Marca";
 import { PAISES } from "@/lib/telefono";
 import { sugerirSlug } from "@/lib/slug";
 import type { Ubicaciones } from "@/lib/panel/types";
+import CamposUbicacion from "@/components/ubicacion/CamposUbicacion";
 
 const HONDURAS = "504";
 
@@ -19,13 +20,10 @@ export default function FormularioRegistro({ ubicaciones }: { ubicaciones: Ubica
   // Si hubo un error, lo que ya escribió vuelve a aparecer (menos las contraseñas)
   const v = resultado?.valores ?? {};
   const [pais, setPais] = useState(v.codigo_pais || HONDURAS);
-  const [depto, setDepto] = useState(v.departamento_id || "");
   const [logo, setLogo] = useState<string | null>(null);
   useEffect(() => () => { if (logo) URL.revokeObjectURL(logo); }, [logo]);
   // Si hubo un error el formulario se vuelve a dibujar y el archivo del logo se pierde: se quita la vista previa
   useEffect(() => setLogo(null), [resultado]);
-  const enHonduras = pais === HONDURAS && ubicaciones.departamentos.length > 0;
-  const municipios = ubicaciones.municipios.filter((m) => String(m.departamento_id) === depto);
 
   if (resultado?.ok) {
     return (
@@ -91,51 +89,12 @@ export default function FormularioRegistro({ ubicaciones }: { ubicaciones: Ubica
           ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 items-end gap-2">
-        {enHonduras ? (
-          <label className="block">
-            <span className="etiqueta">Departamento</span>
-            <select name="departamento_id" required value={depto} onChange={(e) => setDepto(e.target.value)} className="campo">
-              <option value="">Elige…</option>
-              {ubicaciones.departamentos.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <label className="block">
-            <span className="etiqueta">Departamento o provincia</span>
-            <input name="region" defaultValue={v.region} required maxLength={60} autoComplete="address-level1" className="campo" />
-          </label>
-        )}
-        <label className="block">
-          <span className="etiqueta">Municipio o ciudad</span>
-          <input
-            name="ciudad"
-            defaultValue={v.ciudad}
-            required
-            maxLength={60}
-            list={enHonduras ? "lista-municipios" : undefined}
-            autoComplete="address-level2"
-            className="campo"
-          />
-          {enHonduras && (
-            <datalist id="lista-municipios">
-              {municipios.map((m) => (
-                <option key={m.id} value={m.nombre} />
-              ))}
-            </datalist>
-          )}
-        </label>
-      </div>
-      <label className="block">
-        <span className="etiqueta">
-          Aldea, colonia o barrio <span className="font-normal text-gray-400">(opcional)</span>
-        </span>
-        <input name="aldea" defaultValue={v.aldea} maxLength={80} className="campo" />
-      </label>
+      <CamposUbicacion
+        key={pais}
+        ubicaciones={ubicaciones}
+        codigoTel={pais}
+        inicial={{ departamento_id: v.departamento_id, municipio_id: v.municipio_id, region: v.region, ciudad: v.ciudad, aldea: v.aldea }}
+      />
       <label className="block">
         <span className="etiqueta">Celular (WhatsApp)</span>
         <div className="flex items-center gap-2">

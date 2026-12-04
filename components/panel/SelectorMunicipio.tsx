@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { crearMunicipio } from "@/app/admin/acciones-mototaxis";
 import type { Municipio, Ubicaciones } from "@/lib/panel/types";
+import { OpcionesMunicipios } from "@/components/ubicacion/CamposUbicacion";
 
 /**
  * Departamento + municipio, con "+ Nuevo municipio" en el mismo formulario.
@@ -29,6 +30,12 @@ export default function SelectorMunicipio({
   const inicial = municipios.find((m) => m.id === valor);
   const porDefecto = ubicaciones.departamentos.find((d) => d.nombre === "Valle")?.id ?? ubicaciones.departamentos[0]?.id ?? 0;
   const [depto, setDepto] = useState<number>(inicial?.departamento_id ?? porDefecto);
+  // 3.6: varios países con lista
+  const paises = ubicaciones.paises ?? [];
+  const paisDe = (id: number) => ubicaciones.departamentos.find((d) => d.id === id)?.pais ?? "HN";
+  const [pais, setPais] = useState(paisDe(inicial?.departamento_id ?? porDefecto));
+  const deptos = ubicaciones.departamentos.filter((d) => (d.pais ?? "HN") === pais);
+  const datosPais = paises.find((p) => p.codigo === pais);
   const [municipio, setMunicipio] = useState<string>(inicial ? String(inicial.id) : "");
   const [agregando, setAgregando] = useState(false);
   const [nuevo, setNuevo] = useState("");
@@ -64,9 +71,28 @@ export default function SelectorMunicipio({
 
   return (
     <div className="space-y-1">
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className={`grid gap-2 ${paises.length > 1 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {paises.length > 1 && (
+          <label className="block">
+            <span className="etiqueta">País</span>
+            <select
+              value={pais}
+              onChange={(e) => {
+                const p = e.target.value;
+                setPais(p);
+                setDepto(ubicaciones.departamentos.find((d) => (d.pais ?? "HN") === p)?.id ?? 0);
+                setMunicipio("");
+              }}
+              className="campo"
+            >
+              {paises.map((p) => (
+                <option key={p.codigo} value={p.codigo}>{p.nombre}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="block">
-          <span className="etiqueta">Departamento</span>
+          <span className="etiqueta">{datosPais?.etiqueta_region ?? "Departamento"}</span>
           <select
             value={depto}
             onChange={(e) => {
@@ -75,18 +101,16 @@ export default function SelectorMunicipio({
             }}
             className="campo"
           >
-            {ubicaciones.departamentos.map((d) => (
+            {deptos.map((d) => (
               <option key={d.id} value={d.id}>{d.nombre}</option>
             ))}
           </select>
         </label>
         <label className="block">
-          <span className="etiqueta">{etiqueta}{obligatorio ? " *" : ""}</span>
+          <span className="etiqueta">{etiqueta === "Municipio" && datosPais ? datosPais.etiqueta_ciudad : etiqueta}{obligatorio ? " *" : ""}</span>
           <select name={nombre} value={municipio} onChange={(e) => setMunicipio(e.target.value)} required={obligatorio} className="campo">
             <option value="">{delDepto.length ? "Elige…" : "Sin municipios: agrega uno"}</option>
-            {delDepto.map((m) => (
-              <option key={m.id} value={m.id}>{m.nombre}</option>
-            ))}
+            <OpcionesMunicipios municipios={delDepto} />
           </select>
         </label>
       </div>

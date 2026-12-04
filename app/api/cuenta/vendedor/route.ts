@@ -30,6 +30,7 @@ export async function POST(req: Request) {
       clave2: String(f.get("clave2") ?? ""),
       acepto: ["on", "true", "1"].includes(t("acepto", 5)),
       departamento_id: Number(t("departamento_id", 12)) || null,
+      municipio_id: Number(t("municipio_id", 12)) || null,
       region: t("region", 60),
       ciudad: t("ciudad", 60),
       aldea: t("aldea", 80),

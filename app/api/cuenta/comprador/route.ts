@@ -21,6 +21,7 @@ const datos = (j: Record<string, unknown>): DatosComprador => ({
   codigo_pais: String(j.codigo_pais ?? "504"),
   celular: String(j.celular ?? ""),
   departamento_id: Number(j.departamento_id) || null,
+  municipio_id: Number(j.municipio_id) || null,
   region: String(j.region ?? ""),
   ciudad: String(j.ciudad ?? ""),
   aldea: String(j.aldea ?? ""),
