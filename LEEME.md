@@ -27,7 +27,7 @@ Los dos se pueden ejecutar más de una vez.
 - **Aldeas:** al escribir la aldea salen sugerencias de la lista del municipio, sin importar tildes, mayúsculas
   ni errores pequeños ("concexcion de maria" sugiere "Concepción de María"). Si no está, se guarda como la
   escribió y se le sugiere a los siguientes.
-  - Precarga: 10,394 aldeas y caseríos de Honduras de GeoNames (CC BY 4.0), con el código de municipio del INE.
+  - Precarga: 10,648 aldeas y caseríos de Honduras de GeoNames (CC BY 4.0), con el código de municipio del INE.
     No es la lista completa del INE y algunos nombres vienen sin tildes.
 - **Panel > Aldeas:** nuevas por revisar, posibles repetidas y por municipio. Corregir o unir una aldea también
   la corrige en clientes, tiendas y compradores.
