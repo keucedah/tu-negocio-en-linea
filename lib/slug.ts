@@ -1,6 +1,6 @@
 // Dirección (slug) y dominio de las tiendas. Sin nada del servidor: se usa también en formularios.
 
-const RESERVADAS = new Set(["admin", "entrar", "api", "demo", "producto", "www", "_next", "mototaxi", "privacidad", "registro", "terminos", "tiendas", "verificar"]);
+const RESERVADAS = new Set(["admin", "entrar", "api", "demo", "producto", "www", "_next", "mototaxi", "eliminar-cuenta", "privacidad", "registro", "terminos", "tiendas", "verificar"]);
 
 /** "Ferretería El Constructor" → "ferreteria-el-constructor" */
 export function sugerirSlug(texto: string): string {

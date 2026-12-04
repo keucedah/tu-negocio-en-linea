@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: SITIO + "/", changeFrequency: "weekly", priority: 1 },
         { url: SITIO + "/privacidad", changeFrequency: "yearly", priority: 0.2 },
         { url: SITIO + "/terminos", changeFrequency: "yearly", priority: 0.2 },
+        { url: SITIO + "/eliminar-cuenta", changeFrequency: "yearly", priority: 0.2 },
       ]
     : [];
   if (plataforma && (await tiendasVisibles())) urls.push({ url: SITIO + "/tiendas", changeFrequency: "daily", priority: 0.9 });

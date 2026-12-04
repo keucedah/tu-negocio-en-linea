@@ -30,6 +30,8 @@ export default function Legal({ ajustes, titulo, children }: { ajustes: Ajustes;
           <Link href="/privacidad" className="hover:underline">Privacidad</Link>
           {" · "}
           <Link href="/terminos" className="hover:underline">Términos</Link>
+          {" · "}
+          <Link href="/eliminar-cuenta" className="hover:underline">Eliminar cuenta</Link>
         </p>
       </main>
     </div>
