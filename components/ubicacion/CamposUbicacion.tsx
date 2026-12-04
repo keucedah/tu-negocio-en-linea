@@ -26,6 +26,8 @@ export default function CamposUbicacion({ ubicaciones, codigoTel, inicial = {} }
   const deptoValido = deptos.some((d) => String(d.id) === depto) ? depto : "";
   const municipios = ubicaciones.municipios.filter((m) => String(m.departamento_id) === deptoValido);
   const muniValido = municipios.some((m) => String(m.id) === muni) ? muni : "";
+  // Países sin lista de municipios (Estados Unidos): el estado se elige y la ciudad se escribe
+  const ciudadEscrita = !!pais && !ubicaciones.municipios.some((m) => deptos.some((d) => d.id === m.departamento_id));
 
   return (
     <>
@@ -51,6 +53,12 @@ export default function CamposUbicacion({ ubicaciones, codigoTel, inicial = {} }
               ))}
             </select>
           </label>
+          {ciudadEscrita ? (
+            <label className="block">
+              <span className="etiqueta">{pais.etiqueta_ciudad}</span>
+              <input name="ciudad" defaultValue={inicial.ciudad} required maxLength={60} autoComplete="address-level2" className="campo" />
+            </label>
+          ) : (
           <label className="block">
             <span className="etiqueta">{pais.etiqueta_ciudad}</span>
             <select name="municipio_id" required value={muniValido} onChange={(e) => setMuni(e.target.value)} disabled={!deptoValido} className="campo">
@@ -58,6 +66,7 @@ export default function CamposUbicacion({ ubicaciones, codigoTel, inicial = {} }
               <OpcionesMunicipios municipios={municipios} />
             </select>
           </label>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 items-end gap-2">
@@ -73,7 +82,7 @@ export default function CamposUbicacion({ ubicaciones, codigoTel, inicial = {} }
       )}
       <label className="block">
         <span className="etiqueta">
-          Aldea, colonia o barrio <span className="font-normal text-gray-400">(opcional)</span>
+          {ciudadEscrita ? "Barrio o zona" : "Aldea, colonia o barrio"} <span className="font-normal text-gray-400">(opcional)</span>
         </span>
         <CampoAldea municipioId={pais && muniValido ? Number(muniValido) : null} valor={aldea} onCambio={setAldea} />
       </label>

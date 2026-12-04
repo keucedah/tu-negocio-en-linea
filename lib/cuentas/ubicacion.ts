@@ -78,8 +78,13 @@ export async function resolverUbicacion(entrada: {
   if (!dep) return { ok: false, mensaje: `Elige tu ${deptoTxt}.` };
 
   if (!muni) {
-    if (!ciudad) return { ok: false, mensaje: `Elige tu ${muniTxt}.` };
     const { data: lista } = await sb.from("municipios").select("id, nombre, departamento_id").eq("departamento_id", dep.id).returns<FilaMuni[]>();
+    // Sin lista de ciudades (Estados Unidos): la ciudad queda como la escribió
+    if (!(lista ?? []).length) {
+      if (!ciudad) return { ok: false, mensaje: `Escribe tu ${muniTxt}.` };
+      return { ok: true, ubicacion: { pais: pais.nombre, region: dep.nombre, ciudad, aldea, municipio_id: null } };
+    }
+    if (!ciudad) return { ok: false, mensaje: `Elige tu ${muniTxt}.` };
     muni = igual(lista ?? [], ciudad, (m) => m.nombre) ?? sugerencias(lista ?? [], ciudad, (m) => m.nombre, 1, 0.75)[0];
     if (!muni) return { ok: false, mensaje: `No encontramos "${ciudad}" en ${dep.nombre}. Elige tu ${muniTxt} de la lista.` };
   }

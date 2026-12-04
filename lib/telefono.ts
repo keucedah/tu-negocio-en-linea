@@ -1,7 +1,11 @@
 // Formato y validación del celular de la tienda.
 // Se guarda como código de país + número nacional, solo dígitos (lo que pide WhatsApp).
 
-export const PAISES = [
+/**
+ * Todos los códigos que el sistema sabe leer. Sirve para los registros viejos de otros países
+ * (se siguen viendo y editando bien). Para elegir país en formularios se usa PAISES.
+ */
+export const PAISES_TODOS = [
   { codigo: "54", nombre: "Argentina", digitos: [10] },
   { codigo: "591", nombre: "Bolivia", digitos: [8] },
   { codigo: "56", nombre: "Chile", digitos: [9] },
@@ -11,7 +15,7 @@ export const PAISES = [
   { codigo: "593", nombre: "Ecuador", digitos: [9] },
   { codigo: "503", nombre: "El Salvador", digitos: [8] },
   { codigo: "34", nombre: "España", digitos: [9] },
-  { codigo: "1", nombre: "EE. UU. / Puerto Rico / R. Dominicana", digitos: [10] },
+  { codigo: "1", nombre: "Estados Unidos", digitos: [10] },
   { codigo: "502", nombre: "Guatemala", digitos: [8] },
   { codigo: "504", nombre: "Honduras", digitos: [8] },
   { codigo: "52", nombre: "México", digitos: [10] },
@@ -23,6 +27,17 @@ export const PAISES = [
   { codigo: "58", nombre: "Venezuela", digitos: [10] },
 ] as const;
 
+/** Países que se pueden elegir (3.6.1): los 5 de Centroamérica con lista y Estados Unidos. */
+export const PAISES = PAISES_TODOS.filter((p) => ["504", "502", "503", "505", "506", "1"].includes(p.codigo)).sort(
+  (a, b) => ["504", "502", "503", "505", "506", "1"].indexOf(a.codigo) - ["504", "502", "503", "505", "506", "1"].indexOf(b.codigo),
+);
+
+/** Países para un selector: los de PAISES y, si el registro ya tenía otro país, también ese (para no perderlo). */
+export function paisesParaElegir(actual?: string | null) {
+  const extra = PAISES_TODOS.find((p) => p.codigo === actual && !PAISES.some((x) => x.codigo === p.codigo));
+  return extra ? [...PAISES, extra] : [...PAISES];
+}
+
 export type ResultadoCelular = { ok: true; codigo: string; nacional: string } | { ok: false; error: string };
 
 /**
@@ -30,7 +45,7 @@ export type ResultadoCelular = { ok: true; codigo: string; nacional: string } | 
  * el "+código" si lo pegó completo y el 0 inicial de larga distancia.
  */
 export function normalizarCelular(codigo: string, entrada: string): ResultadoCelular {
-  const pais = PAISES.find((p) => p.codigo === codigo);
+  const pais = PAISES_TODOS.find((p) => p.codigo === codigo);
   if (!pais) return { ok: false, error: "Elige el país del celular." };
 
   let num = entrada.replace(/\D/g, "");

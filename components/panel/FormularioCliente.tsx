@@ -5,7 +5,7 @@ import Formulario from "./Formulario";
 import CamposTienda from "./CamposTienda";
 import SelectorMunicipio from "./SelectorMunicipio";
 import { guardarCliente } from "@/app/admin/acciones";
-import { PAISES } from "@/lib/telefono";
+import { paisesParaElegir } from "@/lib/telefono";
 import { lempiras } from "@/lib/negocio";
 import { precioAnual } from "@/lib/promos";
 import type { Cliente, Plan, TipoNegocio, Ubicaciones } from "@/lib/panel/types";
@@ -88,7 +88,7 @@ export default function FormularioCliente({
         <span className="etiqueta">Celular / WhatsApp</span>
         <div className="flex gap-2">
           <select name="codigo_pais" defaultValue={cliente?.codigo_pais ?? "504"} className="campo w-40 shrink-0">
-            {PAISES.map((p) => (
+            {paisesParaElegir(cliente?.codigo_pais).map((p) => (
               <option key={p.codigo} value={p.codigo}>{p.nombre} (+{p.codigo})</option>
             ))}
           </select>
