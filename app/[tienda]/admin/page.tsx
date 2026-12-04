@@ -28,7 +28,7 @@ import { crearClienteServicio } from "@/lib/supabase/servicio";
 import { paramsSandbox } from "@/lib/freemius";
 import { enlaceWhatsApp, fechaCorta } from "@/lib/negocio";
 import type { Cliente, Plan } from "@/lib/panel/types";
-import { PRODUCTOS_PRUEBA, finPrueba } from "@/lib/prueba";
+import { PRODUCTOS_GRATIS } from "@/lib/prueba";
 
 // Página privada: no debe salir en Google
 export const metadata = { robots: { index: false, follow: false } };
@@ -84,11 +84,8 @@ async function datosPlan(tiendaId: number) {
     anual: Boolean(cliente?.pago_anual),
     conSuscripcion: Boolean(cliente?.fs_license_id),
     instalacionPagada: Boolean(cliente?.instalacion_pagada),
-    // 3.4.1: registrada sola y sin pagar todavía
-    prueba:
-      cliente?.registro_propio && !cliente.fs_license_id && cliente.creado_en
-        ? { hasta: fechaCorta(finPrueba(cliente.creado_en)), productos: PRODUCTOS_PRUEBA }
-        : null,
+    // 3.5: plan Gratis sin vencimiento (registrada sola, sin plan pagado)
+    gratis: cliente && !cliente.plan_id && cliente.estado === "activo" ? { productos: cliente.limite_personalizado ?? PRODUCTOS_GRATIS } : null,
   };
   const texto = `Hola, tengo la tienda ${cliente?.negocio ?? ""} y me interesa el servicio "Te la terminamos".`;
   const whatsapp = ajustes ? enlaceWhatsApp(ajustes.codigo_pais, ajustes.celular, texto) : "";

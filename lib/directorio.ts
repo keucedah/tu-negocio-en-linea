@@ -32,6 +32,8 @@ type FilaTienda = {
   tipo_negocio_otro: string | null;
   municipio_id: number | null;
   productos: number | null;
+  /** 3.5: orden por plan (mayor = sale primero; 0 = Gratis). */
+  prioridad?: number | null;
 };
 
 /** Todas las tiendas activas, de 1000 en 1000. Con el SQL de la 3.1 trae también cuántos productos tiene cada una. */
@@ -86,6 +88,8 @@ const directorioPublico = unstable_cache(
     const tiposPorId = new Map((tipos.data ?? []).map((x) => [Number(x.id), x]));
     const esOtro = (n: string) => n.trim().toLowerCase() === "otro";
 
+    // 3.5: primero las tiendas de plan más alto, al final las gratis (sort es estable: dentro de cada plan queda el orden por nombre)
+    filas.sort((a, b) => Number(b.prioridad ?? 0) - Number(a.prioridad ?? 0));
     const tiendas: TiendaLista[] = filas.map((f) => {
       const tipo = f.tipo_negocio_id != null ? tiposPorId.get(Number(f.tipo_negocio_id)) : undefined;
       const conTipo = tipo && !esOtro(tipo.nombre);
@@ -125,7 +129,7 @@ const directorioPublico = unstable_cache(
 
     return { tiendas, tipos: listaTipos, departamentos, municipios };
   },
-  ["directorio-tiendas-31"],
+  ["directorio-tiendas-35"],
   { tags: [TAG_CATALOGO, TAG_PLATAFORMA], revalidate: SEGUNDOS_CACHE },
 );
 
@@ -167,8 +171,22 @@ export async function obtenerDirectorio(): Promise<Directorio> {
   }
 }
 
+type FilaEncontrada = { id: number; tienda_id: number; nombre: string; precio: number | null; imagen_mini_url: string | null; imagen_url: string | null };
+
+const aEncontrado = (p: FilaEncontrada): ProductoEncontrado => ({
+  id: Number(p.id),
+  nombre: p.nombre,
+  precio: p.precio == null ? null : Number(p.precio),
+  imagen: p.imagen_mini_url || p.imagen_url,
+  tiendaId: Number(p.tienda_id),
+});
+
 const buscarPublico = unstable_cache(
   async (texto: string, ids: number[] | null): Promise<ProductoEncontrado[]> => {
+    // 3.5: primero los productos de las tiendas de plan más alto, luego el más barato
+    const r = await crearClientePublico().rpc("directorio_buscar", { p_texto: texto, p_tiendas: ids, p_limite: MAXIMO_RESULTADOS });
+    if (!r.error) return ((r.data ?? []) as FilaEncontrada[]).map(aEncontrado);
+    // Falta el SQL de la 3.5: como antes, los más baratos primero
     let consulta = crearClientePublico()
       .from("productos")
       .select("id, tienda_id, nombre, precio, imagen_mini_url, imagen_url")
@@ -180,19 +198,13 @@ const buscarPublico = unstable_cache(
       .order("id")
       .limit(MAXIMO_RESULTADOS);
     if (error) return [];
-    return (data ?? []).map((p) => ({
-      id: Number(p.id),
-      nombre: p.nombre,
-      precio: p.precio == null ? null : Number(p.precio),
-      imagen: p.imagen_mini_url || p.imagen_url,
-      tiendaId: Number(p.tienda_id),
-    }));
+    return ((data ?? []) as FilaEncontrada[]).map(aEncontrado);
   },
-  ["directorio-buscar-31"],
+  ["directorio-buscar-35"],
   { tags: [TAG_CATALOGO], revalidate: SEGUNDOS_CACHE },
 );
 
-/** Productos con ese nombre en esas tiendas, los más baratos primero (máximo 60). */
+/** Productos con ese nombre en esas tiendas: primero las de plan más alto y luego los más baratos (máximo 60). */
 export async function buscarProductos(q: string, tiendas: TiendaLista[], todas: boolean): Promise<ProductoEncontrado[]> {
   const texto = textoBusqueda(q);
   if (texto.length < 2 || tiendas.length === 0) return [];

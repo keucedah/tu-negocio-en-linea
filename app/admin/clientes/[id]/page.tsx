@@ -67,7 +67,16 @@ export default async function FichaCliente({ params, searchParams }: { params: P
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">{cliente.negocio}</h1>
-            <p className="text-gray-600">{[tipo, cliente.contacto, celular, cliente.direccion, nombreMunicipio(cliente.municipio_id, ubicaciones)].filter(Boolean).join(" · ")}</p>
+            <p className="text-gray-600">{[
+              tipo,
+              cliente.contacto,
+              celular,
+              cliente.direccion,
+              // 3.5: ubicación escrita en el registro (país, departamento o provincia, ciudad y aldea)
+              cliente.ciudad
+                ? [cliente.aldea, cliente.ciudad, cliente.region, cliente.pais && cliente.pais !== "Honduras" ? cliente.pais : ""].filter(Boolean).join(", ")
+                : nombreMunicipio(cliente.municipio_id, ubicaciones),
+            ].filter(Boolean).join(" · ")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <InsigniaEstado estado={cliente.estado} />
               <InsigniaCobro estado={cobro.estado} texto={textoCobro(cobro)} />
