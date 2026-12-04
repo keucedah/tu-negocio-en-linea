@@ -8,6 +8,34 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.6: lista de países, departamentos, municipios y aldeas
+
+**Antes de subir el código**, en Supabase > SQL Editor ejecuta, en este orden:
+1. `supabase/actualizacion-3.6.sql` (países, departamentos y municipios; corrige los registros que ya hay).
+2. `supabase/actualizacion-3.6-aldeas.sql` (aldeas y caseríos de Honduras).
+
+Los dos se pueden ejecutar más de una vez.
+
+- **Lista guardada en Supabase**, la misma para el sitio y la App:
+  - Honduras: 18 departamentos y 298 municipios.
+  - Guatemala: 22 departamentos y 340 municipios.
+  - El Salvador: 14 departamentos y 262 distritos (los antiguos municipios), agrupados en sus 44 municipios.
+  - Nicaragua: 15 departamentos y 2 regiones autónomas, con 153 municipios.
+  - Costa Rica: 7 provincias y 84 cantones.
+- **Registro:** en esos países el departamento y el municipio se eligen de la lista, con el nombre de cada país
+  (Departamento, Provincia, Municipio, Distrito, Cantón). En otros países se siguen escribiendo.
+- **Aldeas:** al escribir la aldea salen sugerencias de la lista del municipio, sin importar tildes, mayúsculas
+  ni errores pequeños ("concexcion de maria" sugiere "Concepción de María"). Si no está, se guarda como la
+  escribió y se le sugiere a los siguientes.
+  - Precarga: 10,648 aldeas y caseríos de Honduras de GeoNames (CC BY 4.0), con el código de municipio del INE.
+    No es la lista completa del INE y algunos nombres vienen sin tildes.
+- **Panel > Aldeas:** nuevas por revisar, posibles repetidas y por municipio. Corregir o unir una aldea también
+  la corrige en clientes, tiendas y compradores.
+- **Registros que ya había:** los municipios mal escritos que se agregaron a mano ("Goascoran", "guascoran")
+  se unen al oficial y se pasan sus tiendas, clientes, delivery, publicidad y compradores. País, departamento,
+  municipio y aldea quedan escritos igual que en la lista.
+- **App:** `app_ubicaciones(version)` entrega la lista completa; la App la baja una vez y solo otra vez cuando cambia.
+
 ## Novedades de la 3.5: plan Gratis sin vencimiento, orden por plan y cuentas en la App
 
 **Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.5.sql`** (necesita los de la 3.4).

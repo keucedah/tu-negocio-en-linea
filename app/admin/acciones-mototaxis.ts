@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sugerencias } from "@/lib/ubicaciones/parecido";
 import { redirect } from "next/navigation";
 import { refrescarCache } from "@/lib/cache";
 import { supabaseConfigurado } from "@/lib/config";
@@ -57,6 +58,9 @@ export async function crearMunicipio(departamentoId: number, nombre: string): Pr
     if (e1) return { ok: false, mensaje: sinTabla(e1.message) ? FALTA_SQL : e1.message };
     const igual = existentes?.find((m) => claveNombre(m.nombre) === claveNombre(limpio));
     if (igual) return { ok: true, mensaje: `“${igual.nombre}” ya existía; quedó elegido.`, municipio: { ...igual, id: Number(igual.id), departamento_id: Number(igual.departamento_id) } };
+    // 3.6: si se parece mucho a uno de la lista ("Goascoran", "guascoran"), se usa ese
+    const parecido = sugerencias(existentes ?? [], limpio, (m) => m.nombre, 1, 0.8)[0];
+    if (parecido) return { ok: true, mensaje: `Ya existe “${parecido.nombre}” (se parece a lo que escribiste); quedó elegido.`, municipio: { ...parecido, id: Number(parecido.id), departamento_id: Number(parecido.departamento_id) } };
     const { data, error } = await supabase.from("municipios").insert({ departamento_id: departamentoId, nombre: limpio }).select("id, departamento_id, nombre").single();
     if (error) return { ok: false, mensaje: error.code === "23505" ? "Ese municipio ya existe." : "No se pudo agregar: " + error.message };
     listo();

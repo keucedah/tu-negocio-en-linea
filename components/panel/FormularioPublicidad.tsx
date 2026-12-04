@@ -29,6 +29,7 @@ export default function FormularioPublicidad({
   const [preparando, setPreparando] = useState(false);
   const esOtro = tipos.find((t) => String(t.id) === tipoId)?.nombre.toLowerCase() === "otro";
   const deptos = new Map(ubicaciones.departamentos.map((d) => [d.id, d.nombre]));
+  const paises = new Map((ubicaciones.paises ?? []).map((x) => [x.codigo, x.nombre]));
 
   useEffect(() => {
     if (!resultado?.ok) return;
@@ -150,9 +151,16 @@ export default function FormularioPublicidad({
           <span className="etiqueta">¿Dónde sale?</span>
           <select name="municipio_id" defaultValue={p?.municipio_id ?? ""} className="campo">
             <option value="">En todas las tiendas</option>
-            {ubicaciones.municipios.map((m) => (
-              <option key={m.id} value={m.id}>Solo en tiendas de {m.nombre} ({deptos.get(m.departamento_id)})</option>
-            ))}
+            {ubicaciones.departamentos
+              .map((d) => ({ d, ms: ubicaciones.municipios.filter((m) => m.departamento_id === d.id) }))
+              .filter((x) => x.ms.length > 0)
+              .map(({ d, ms }) => (
+                <optgroup key={d.id} label={d.pais && d.pais !== "HN" ? `${d.nombre} (${paises.get(d.pais) ?? d.pais})` : d.nombre}>
+                  {ms.map((m) => (
+                    <option key={m.id} value={m.id}>Solo en tiendas de {m.nombre} ({deptos.get(m.departamento_id)})</option>
+                  ))}
+                </optgroup>
+              ))}
           </select>
         </label>
         <label className="block">

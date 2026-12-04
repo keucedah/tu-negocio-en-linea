@@ -26,6 +26,8 @@ export type DatosVendedor = {
   acepto: boolean;
   /** Honduras: departamento de la lista. Otros países: se escribe en `region`. */
   departamento_id?: number | null;
+  /** 3.6: municipio elegido de la lista (países con lista). */
+  municipio_id?: number | null;
   region?: string;
   ciudad: string;
   aldea?: string;
@@ -104,6 +106,7 @@ export async function registrarVendedor(d: DatosVendedor, auth: SupabaseClient, 
   const ubic = await resolverUbicacion({
     codigoPais: cel.codigo,
     departamentoId: d.departamento_id,
+    municipioId: d.municipio_id,
     region: d.region,
     ciudad: d.ciudad,
     aldea: d.aldea,
