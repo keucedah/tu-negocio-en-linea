@@ -85,6 +85,11 @@ export type Cliente = {
   fs_reembolsada?: boolean;
   fs_sandbox?: boolean;
   registro_propio?: boolean;
+  /** Ubicación escrita (3.5): país, departamento o provincia, municipio o ciudad y aldea (opcional). */
+  pais?: string;
+  region?: string;
+  ciudad?: string;
+  aldea?: string;
   creado_en: string;
 };
 

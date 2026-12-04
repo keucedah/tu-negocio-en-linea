@@ -6,6 +6,7 @@ import { crearClienteServicio } from "../supabase/servicio";
 import { limiteProductos } from "../negocio";
 import { normalizarDominio, validarSlug } from "../slug";
 import { COLOR_ENCABEZADO, COLOR_PRINCIPAL } from "../tema";
+import { NOMBRE_PLAN_GRATIS } from "../prueba";
 import type { Cliente, Plan, TiendaCliente, TipoNegocio } from "./types";
 
 type Servicio = ReturnType<typeof crearClienteServicio>;
@@ -32,7 +33,7 @@ function datosControlados(cliente: Cliente, plan: Plan | undefined) {
   const dominio = cliente.con_dominio ? normalizarDominio(cliente.dominio) : "";
   return {
     activa: activa(cliente),
-    nombre_plan: (plan?.nombre ?? (cliente.registro_propio ? "de prueba" : cliente.limite_personalizado ? "Especial" : "")).slice(0, 40),
+    nombre_plan: (plan?.nombre ?? (cliente.registro_propio ? NOMBRE_PLAN_GRATIS : cliente.limite_personalizado ? "Especial" : "")).slice(0, 40),
     limite_productos: limiteProductos(cliente, plan) ?? 2000,
     dominio: dominio || null,
     tipo_negocio_id: cliente.tipo_negocio_id,
@@ -47,7 +48,16 @@ const datos25 = (cliente: Cliente) => ({
   ofrece_mototaxi: cliente.ofrece_mototaxi,
 });
 
-/** Columna que todavía no existe porque falta el SQL de la 2.5. */
+/** Desde la 3.5 también el país, el departamento o provincia, la ciudad y la aldea escritos. */
+const datos35 = (cliente: Cliente) => ({
+  pais: (cliente.pais ?? "Honduras").slice(0, 60),
+  region: (cliente.region ?? "").slice(0, 60),
+  ciudad: (cliente.ciudad ?? "").slice(0, 60),
+  aldea: (cliente.aldea ?? "").slice(0, 80),
+});
+const COLUMNAS_35 = ["pais", "region", "ciudad", "aldea"] as const;
+
+/** Columna que todavía no existe porque falta el SQL de la 2.5 (o de la 3.5). */
 export const faltaColumna = (e: { code?: string; message?: string } | null) =>
   Boolean(e && (e.code === "42703" || e.code === "PGRST204"));
 
@@ -67,7 +77,12 @@ export async function sincronizarTienda(cliente: Cliente, plan: Plan | undefined
     .select("tipo_negocio_id, color_principal, color_encabezado")
     .eq("id", cliente.tienda_id)
     .maybeSingle();
-  const cambios: Record<string, unknown> = { ...datosControlados(cliente, plan), ...datos25(cliente), actualizado_en: new Date().toISOString() };
+  const cambios: Record<string, unknown> = {
+    ...datosControlados(cliente, plan),
+    ...datos25(cliente),
+    ...datos35(cliente),
+    actualizado_en: new Date().toISOString(),
+  };
   if (actual && actual.tipo_negocio_id !== cliente.tipo_negocio_id) {
     const [anterior, nuevo] = await Promise.all([leerTipo(sb, actual.tipo_negocio_id), leerTipo(sb, cliente.tipo_negocio_id)]);
     const sinTocar =
@@ -80,6 +95,10 @@ export async function sincronizarTienda(cliente: Cliente, plan: Plan | undefined
     }
   }
   let { error } = await sb.from("tiendas").update(cambios).eq("id", cliente.tienda_id);
+  if (faltaColumna(error)) {
+    for (const k of COLUMNAS_35) delete cambios[k];
+    ({ error } = await sb.from("tiendas").update(cambios).eq("id", cliente.tienda_id));
+  }
   if (faltaColumna(error)) {
     delete cambios.direccion;
     delete cambios.municipio_id;
@@ -139,8 +158,13 @@ export async function crearTienda(
     color_encabezado: tipo?.color_encabezado ?? COLOR_ENCABEZADO,
     ...datosControlados(cliente, plan),
     ...datos25(cliente),
+    ...datos35(cliente),
   };
   let { data: tienda, error } = await sb.from("tiendas").insert(fila).select("id").single();
+  if (faltaColumna(error)) {
+    for (const k of COLUMNAS_35) delete fila[k];
+    ({ data: tienda, error } = await sb.from("tiendas").insert(fila).select("id").single());
+  }
   if (faltaColumna(error)) {
     delete fila.direccion;
     delete fila.municipio_id;

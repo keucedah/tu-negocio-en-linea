@@ -8,6 +8,38 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.5: plan Gratis sin vencimiento, orden por plan y cuentas en la App
+
+**Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.5.sql`** (necesita los de la 3.4).
+Se puede ejecutar más de una vez. Después sube el código (GitHub → Vercel).
+
+- **Plan Gratis sin vencimiento:** quien se registra en `/registro` (o en la App para todos) queda **activo** en el plan
+  *Gratis*: su tienda es pública, puede tener hasta 5 productos y **ya no se borra a los 7 días**. Se quitó la limpieza
+  diaria (`/api/limpiar-pruebas` y el cron de `vercel.json`). Al pagar un plan, el límite sube al de su plan, como antes.
+- **Los que estaban en la prueba de 7 días pasan a Gratis:** el SQL activa a los clientes que se registraron solos, sin
+  plan y sin licencia de Freemius, y publica su tienda con 5 productos. Los que pagaron y se les venció siguen suspendidos.
+- **Orden por plan:** cada tienda tiene una *prioridad* que se calcula sola con el precio de su plan (el plan más alto
+  primero, luego Pro, luego los planes inferiores y al final las gratis). Se usa en la lista de tiendas (`/tiendas`),
+  en el buscador de productos (primero las tiendas de plan más alto y luego el precio más bajo) y en la App para todos.
+  Si cambias el plan de un cliente, su estado o el precio de un plan, el orden se corrige solo.
+- **Registro con ubicación completa y logo:** el formulario pide país (lista), departamento (lista, en Honduras) o
+  provincia, municipio o ciudad, aldea (opcional), celular (WhatsApp) y el logo (opcional, se puede subir después).
+  En Honduras, si el municipio no está en la lista, se agrega solo. Arriba lleva el aviso de que el formulario es para
+  registrar su negocio en línea y aparecer en la App. La ficha del cliente muestra la ubicación.
+- **Página principal:** aviso *Empieza gratis, sin fecha de vencimiento* con el botón *Registrar mi negocio*.
+- **Cuentas para la App para todos** (rutas nuevas, la App manda el token de la sesión de Supabase):
+  - `POST /api/cuenta/vendedor`: registro de vendedor (los mismos datos y reglas que `/registro`).
+  - `POST /api/cuenta/comprador`: registro de comprador (nombres, apellidos, celular, ubicación, dirección y referencia).
+    `PUT` guarda o cambia sus datos de entrega.
+  - `GET /api/cuenta`: perfil, negocio (con la dirección de la tienda), plan y planes. `DELETE /api/cuenta`: elimina la
+    cuenta (no deja si tiene un plan pagado que se renueva solo; si el cliente tiene pagos, su ficha queda *Cancelado*).
+  - `POST /api/cuenta/negocio`: cambia el nombre de la tienda y el logo. `POST /api/cuenta/clave`: cambia la contraseña.
+- **Tabla nueva `compradores`:** datos de entrega de cada comprador; cada uno ve y cambia solo los suyos.
+- Archivos nuevos: `supabase/actualizacion-3.5.sql`, `lib/cuentas/*`, `app/api/cuenta/**`. Cambian: `app/registro/*`,
+  `app/[tienda]/admin/page.tsx`, `components/tienda/admin/SeccionPlan.tsx`, `lib/prueba.ts`, `lib/freemius.ts`,
+  `lib/panel/tiendas.ts`, `lib/panel/types.ts`, `lib/directorio.ts`, `app/page.tsx`, `app/admin/clientes/[id]/page.tsx`,
+  `vercel.json`, `package.json`. Se borra `app/api/limpiar-pruebas`.
+
 ## Novedades de la 3.3: promoción en la instalación, pago anual y dominio propio opcional
 
 **Antes, ejecuta en Supabase > SQL Editor el archivo `supabase/actualizacion-3.3.sql`** (necesita el de la 3.2).

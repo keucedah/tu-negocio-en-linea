@@ -228,6 +228,17 @@ export default async function Inicio() {
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="text-center text-3xl font-black">Planes y precios</h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-gray-300">Una mensualidad según la cantidad de productos. Si quieres, te la terminamos con un pago único.</p>
+          {/* 3.5: plan Gratis sin vencimiento */}
+          <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-green-400 bg-green-50 px-5 py-4 text-center text-gray-900 sm:flex-row sm:text-left">
+            <div className="flex-1">
+              <p className="text-lg font-black text-green-800">Empieza gratis, sin fecha de vencimiento</p>
+              <p className="text-sm text-gray-700">
+                Registra tu negocio, publica hasta 5 productos y aparece en la App de {ajustes.nombre_negocio}. Con un plan pagado cargas más
+                productos y tu negocio sale primero en la App: mientras más alto el plan, más arriba.
+              </p>
+            </div>
+            <Link href="/registro" className="boton-primario shrink-0">Registrar mi negocio</Link>
+          </div>
           {usdInstalacion > 0 && (
             <p className="mx-auto mt-1 max-w-2xl text-center text-sm text-gray-400">
               Precios en dólares (USD). Pagas con tarjeta y tu banco lo convierte a tu moneda con su tipo de cambio: el monto en lempiras es solo una referencia.

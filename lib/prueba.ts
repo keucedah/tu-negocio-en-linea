@@ -1,14 +1,8 @@
-// Tiendas que se registran solas y todavía no pagan (3.4.1).
-// No se ven en público, pueden cargar pocos productos de prueba y se borran si no pagan a tiempo.
+// Plan Gratis (3.5). Antes (3.4.1) era una prueba de 7 días que se borraba si no pagaba;
+// ahora quien se registra solo queda en Gratis sin vencimiento: tienda pública con pocos productos
+// y sin prioridad en la lista de tiendas ni en la App (sale después de los planes pagados).
 
-/** Productos que puede cargar antes de pagar. Al pagar, el límite sube al de su plan. */
-export const PRODUCTOS_PRUEBA = 5;
-/** Días para pagar. Después, la tienda sin pagar (con sus productos e imágenes) se borra sola. */
-export const DIAS_PRUEBA = 7;
-
-/** Fecha (AAAA-MM-DD) en que se borra una tienda registrada en `creado` si no paga. */
-export function finPrueba(creado: string): string {
-  const d = new Date(creado);
-  d.setUTCDate(d.getUTCDate() + DIAS_PRUEBA);
-  return d.toISOString().slice(0, 10);
-}
+/** Productos que puede tener una tienda en el plan Gratis. Al pagar, el límite sube al de su plan. */
+export const PRODUCTOS_GRATIS = 5;
+/** Nombre que lleva la tienda mientras está en Gratis. */
+export const NOMBRE_PLAN_GRATIS = "Gratis";

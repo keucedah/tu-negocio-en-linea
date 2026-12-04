@@ -24,8 +24,8 @@ export type EstadoPlan = {
   anual: boolean;
   conSuscripcion: boolean;
   instalacionPagada: boolean;
-  /** Registrada sola y sin pagar (3.4.1): fecha en que se borra y productos que puede cargar. */
-  prueba: { hasta: string; productos: number } | null;
+  /** Plan Gratis sin vencimiento (3.5): productos que puede tener. */
+  gratis: { productos: number } | null;
 };
 
 type Props = {
@@ -123,7 +123,11 @@ export default function SeccionPlan({ tiendaId, correo, planes, estado, checkout
     <div className="space-y-6">
       <section className="rounded-2xl border bg-white p-5 shadow-sm">
         <h2 className="text-lg font-bold">Tu plan</h2>
-        {estado.planId ? (
+        {estado.gratis ? (
+          <p className="mt-1 text-sm text-gray-700">
+            Plan <b>Gratis</b> · <span className="font-semibold text-green-700">Activo, sin vencimiento</span>
+          </p>
+        ) : estado.planId ? (
           <p className="mt-1 text-sm text-gray-700">
             Plan <b>{estado.nombrePlan}</b> {estado.anual ? "(anual)" : "(mensual)"} ·{" "}
             {estado.activo ? (
@@ -140,10 +144,11 @@ export default function SeccionPlan({ tiendaId, correo, planes, estado, checkout
         ) : (
           <p className="mt-1 text-sm text-gray-700">Todavía no tienes un plan. Elige uno para activar tu tienda.</p>
         )}
-        {estado.prueba && (
-          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            Tu tienda <b>todavía no es pública</b>. Mientras tanto puedes cargar hasta {estado.prueba.productos} productos de prueba.
-            Si no pagas un plan antes del <b>{estado.prueba.hasta}</b>, la tienda y sus productos se borran.
+        {estado.gratis && (
+          <p className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">
+            Tu tienda <b>ya es pública</b> y aparece en la App para todos. En el plan Gratis puedes tener hasta {estado.gratis.productos} productos,
+            sin fecha de vencimiento. Con un plan pagado cargas más productos y tu negocio sale <b>primero</b> en la App y en la lista de
+            tiendas: mientras más alto el plan, más arriba aparece.
           </p>
         )}
         {estado.reembolsada && (
