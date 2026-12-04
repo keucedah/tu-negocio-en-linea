@@ -6,7 +6,7 @@ import { crearClienteServicio } from "../supabase/servicio";
 import { limiteProductos } from "../negocio";
 import { normalizarDominio, validarSlug } from "../slug";
 import { COLOR_ENCABEZADO, COLOR_PRINCIPAL } from "../tema";
-import { NOMBRE_PLAN_GRATIS } from "../prueba";
+import { NOMBRE_PLAN_GRATIS, PRODUCTOS_GRATIS } from "../prueba";
 import type { Cliente, Plan, TiendaCliente, TipoNegocio } from "./types";
 
 type Servicio = ReturnType<typeof crearClienteServicio>;
@@ -33,7 +33,7 @@ function datosControlados(cliente: Cliente, plan: Plan | undefined) {
   const dominio = cliente.con_dominio ? normalizarDominio(cliente.dominio) : "";
   return {
     activa: activa(cliente),
-    nombre_plan: (plan?.nombre ?? (cliente.registro_propio ? NOMBRE_PLAN_GRATIS : cliente.limite_personalizado ? "Especial" : "")).slice(0, 40),
+    nombre_plan: (plan?.nombre ?? (cliente.registro_propio || cliente.limite_personalizado === PRODUCTOS_GRATIS ? NOMBRE_PLAN_GRATIS : cliente.limite_personalizado ? "Especial" : "")).slice(0, 40),
     limite_productos: limiteProductos(cliente, plan) ?? 2000,
     dominio: dominio || null,
     tipo_negocio_id: cliente.tipo_negocio_id,

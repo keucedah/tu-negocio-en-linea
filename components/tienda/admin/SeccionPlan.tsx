@@ -147,7 +147,7 @@ export default function SeccionPlan({ tiendaId, correo, planes, estado, checkout
         {estado.gratis && (
           <p className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">
             Tu tienda <b>ya es pública</b> y aparece en la App para todos. En el plan Gratis puedes tener hasta {estado.gratis.productos} productos,
-            sin fecha de vencimiento. Con un plan pagado cargas más productos y tu negocio sale <b>primero</b> en la App y en la lista de
+            sin fecha de vencimiento (si tienes más, se ven los {estado.gratis.productos} más nuevos). Con un plan pagado cargas más productos y tu negocio sale <b>primero</b> en la App y en la lista de
             tiendas: mientras más alto el plan, más arriba aparece.
           </p>
         )}

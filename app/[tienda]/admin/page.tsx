@@ -22,7 +22,7 @@ import { cerrarSesion } from "@/app/acciones-entrar-tienda";
 import CierreInactividad from "@/components/CierreInactividad";
 import { obtenerAdminTienda } from "@/lib/supabase/server";
 import { POR_PAGINA_PANEL, aTienda, obtenerBase, obtenerFilaTienda, obtenerMedidasUsadas, obtenerPanelProductos } from "@/lib/tienda/datos";
-import { FREEMIUS_PLAN_INSTALACION, FREEMIUS_PRODUCT_ID, FREEMIUS_PUBLIC_KEY, PRECIOS_USD, freemiusConfigurado, supabaseConfigurado } from "@/lib/config";
+import { FREEMIUS_PLAN_INSTALACION, FREEMIUS_PRODUCT_ID, FREEMIUS_PUBLIC_KEY, PRECIOS_USD, freemiusConfigurado, servicioConfigurado, supabaseConfigurado } from "@/lib/config";
 import SeccionPlan, { type EstadoPlan, type PlanEnLinea } from "@/components/tienda/admin/SeccionPlan";
 import { crearClienteServicio } from "@/lib/supabase/servicio";
 import { paramsSandbox } from "@/lib/freemius";
@@ -82,7 +82,8 @@ async function datosPlan(tiendaId: number) {
     cancelada: Boolean(cliente?.fs_cancelada),
     reembolsada: Boolean(cliente?.fs_reembolsada),
     anual: Boolean(cliente?.pago_anual),
-    conSuscripcion: Boolean(cliente?.fs_license_id),
+    // 3.5: si dejó de pagar pasa a Gratis (sin plan): vuelve a contratar con un pago nuevo
+    conSuscripcion: Boolean(cliente?.fs_license_id && cliente.plan_id),
     instalacionPagada: Boolean(cliente?.instalacion_pagada),
     // 3.5: plan Gratis sin vencimiento (registrada sola, sin plan pagado)
     gratis: cliente && !cliente.plan_id && cliente.estado === "activo" ? { productos: cliente.limite_personalizado ?? PRODUCTOS_GRATIS } : null,
@@ -135,6 +136,17 @@ export default async function Admin({
     );
   }
 
+  // 3.5: límite del plan, para avisar si hay productos ocultos
+  const { data: limiteFila } = servicioConfigurado
+    ? await crearClienteServicio()
+        .from("tiendas")
+        .select("limite_productos, nombre_plan")
+        .eq("id", fila.id)
+        .maybeSingle<{ limite_productos: number; nombre_plan: string }>()
+    : { data: null };
+  const limite = limiteFila?.limite_productos ?? Infinity;
+  const nombrePlan = limiteFila?.nombre_plan ?? "";
+
   const nombreCat = new Map(categorias.map((c) => [c.id, c.nombre]));
   const paginas = Math.max(1, Math.ceil(encontrados / POR_PAGINA_PANEL));
   const enlacePagina = (n: number) => {
@@ -176,6 +188,15 @@ export default async function Admin({
           ) : (
             "Comunícate con tu proveedor para reactivarla."
           )}
+        </p>
+      )}
+
+      {/* 3.5: en un plan con menos productos (por ejemplo Gratis), los que pasan del límite no se ven en público */}
+      {total > limite && (
+        <p className="mb-4 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
+          Tienes {total} productos y tu plan {nombrePlan ? `(${nombrePlan}) ` : ""}permite {limite}. Los visitantes y la App
+          solo ven los {limite} más nuevos; los demás están ocultos, no borrados.{" "}
+          {freemiusConfigurado && <Link href={`${base}/admin?s=plan`} className="font-semibold underline">Elige un plan para mostrarlos todos</Link>}
         </p>
       )}
 

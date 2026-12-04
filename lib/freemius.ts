@@ -209,15 +209,22 @@ export async function sincronizarLicencia(licenseId: string | number, sesion?: C
     actualizado_en: ahora,
   };
   // 3.4.1: al pagar, la tienda registrada sola deja el límite de Gratis y usa el de su plan
-  if (vigente && cliente.registro_propio && cliente.limite_personalizado === PRODUCTOS_GRATIS) cambios.limite_personalizado = null;
+  if (vigente && cliente.limite_personalizado === PRODUCTOS_GRATIS) cambios.limite_personalizado = null;
+  // 3.5: si deja de pagar (vence, cancela o le reembolsan) NO se suspende: pasa a Gratis y la tienda sigue activa.
+  // Los productos que pasan de 5 se ocultan solos (los más nuevos quedan a la vista). Solo el administrador suspende.
+  if (!vigente) {
+    cambios.plan_id = null;
+    cambios.estado = cliente.estado === "suspendido" || cliente.estado === "cancelado" ? cliente.estado : "activo";
+    cambios.limite_personalizado = PRODUCTOS_GRATIS;
+  }
   const { data: actualizado, error } = await sb.from("clientes").update(cambios).eq("id", cliente.id).select("*").single<Cliente>();
   if (error) return { ok: false, mensaje: error.message };
 
-  const errTienda = await sincronizarTienda(actualizado, plan);
+  const errTienda = await sincronizarTienda(actualizado, vigente ? plan : undefined);
   if (errTienda) return { ok: false, mensaje: errTienda, clienteId: cliente.id };
   return {
     ok: true,
-    mensaje: `${plan.nombre}: ${vigente ? "activo" : reembolsada ? "suspendido por reembolso" : "suspendido"}${cambios.fs_cancelada ? " (cancelada)" : ""}.`,
+    mensaje: `${plan.nombre}: ${vigente ? "activo" : reembolsada ? "reembolsado, pasa a Gratis" : "vencido, pasa a Gratis"}${cambios.fs_cancelada ? " (cancelada)" : ""}.`,
     clienteId: cliente.id,
   };
 }
