@@ -1,7 +1,7 @@
 import Formulario from "@/components/panel/Formulario";
 import { guardarAjustes } from "@/app/admin/acciones";
 import { obtenerAjustes } from "@/lib/panel/datos";
-import { PAISES } from "@/lib/telefono";
+import { paisesParaElegir } from "@/lib/telefono";
 
 export default async function Ajustes() {
   const a = await obtenerAjustes();
@@ -24,7 +24,7 @@ export default async function Ajustes() {
               <span className="etiqueta">Celular / WhatsApp</span>
               <div className="flex gap-2">
                 <select name="codigo_pais" defaultValue={a.codigo_pais} className="campo w-32 shrink-0">
-                  {PAISES.map((p) => (
+                  {paisesParaElegir(a.codigo_pais).map((p) => (
                     <option key={p.codigo} value={p.codigo}>{p.nombre} (+{p.codigo})</option>
                   ))}
                 </select>

@@ -8,6 +8,12 @@ Plataforma SaaS de catálogos en línea: tu página, tu panel de clientes y la t
 
 Los pasos completos están en la guía `guia-plataforma.pdf`.
 
+## Novedades de la 3.6.1: solo 6 países
+
+- Al registrarse y en los formularios del panel solo se puede elegir **Honduras, Guatemala, El Salvador, Nicaragua, Costa Rica y Estados Unidos**. Los registros viejos de otros países se siguen viendo y editando igual.
+- **Estados Unidos**: el estado se elige de la lista (50 estados, Washington D. C. y Puerto Rico) y la ciudad se escribe.
+- En Supabase: si ya ejecutaste `actualizacion-3.6.sql`, ejecuta solo `supabase/actualizacion-3.6.1-eeuu.sql`. Si todavía no, ejecuta los de la 3.6 (abajo): ya traen a Estados Unidos.
+
 ## Novedades de la 3.6: lista de países, departamentos, municipios y aldeas
 
 **Antes de subir el código**, en Supabase > SQL Editor ejecuta, en este orden:

@@ -4,7 +4,8 @@
 --
 -- Qué hace:
 --  1) Países con lista: Honduras, Guatemala, El Salvador, Nicaragua y Costa Rica, cada uno con el
---     nombre de sus divisiones (Departamento/Provincia y Municipio/Distrito/Cantón).
+--     nombre de sus divisiones (Departamento/Provincia y Municipio/Distrito/Cantón). Y Estados Unidos:
+--     sus 50 estados, Washington D. C. y Puerto Rico en lista; la ciudad se escribe a mano.
 --  2) Todos sus departamentos (o provincias) y municipios (o distritos, o cantones). Los municipios
 --     que ya tenías se conservan: si coinciden con uno oficial se corrige el nombre; si estaban mal
 --     escritos ("Goascoran", "guascoran") se unen al oficial y se pasan sus tiendas, clientes,
@@ -36,7 +37,9 @@ insert into public.paises (codigo, nombre, codigo_tel, etiqueta_region, etiqueta
   ('GT', 'Guatemala', '502', 'Departamento', 'Municipio', 2),
   ('SV', 'El Salvador', '503', 'Departamento', 'Distrito', 3),
   ('NI', 'Nicaragua', '505', 'Departamento', 'Municipio', 4),
-  ('CR', 'Costa Rica', '506', 'Provincia', 'Cantón', 5)
+  ('CR', 'Costa Rica', '506', 'Provincia', 'Cantón', 5),
+  -- Estados Unidos: el estado se elige de la lista y la ciudad se escribe (no hay lista de ciudades)
+  ('US', 'Estados Unidos', '1', 'Estado', 'Ciudad', 6)
 on conflict (codigo) do update set nombre = excluded.nombre, codigo_tel = excluded.codigo_tel,
   etiqueta_region = excluded.etiqueta_region, etiqueta_ciudad = excluded.etiqueta_ciudad, orden = excluded.orden;
 
@@ -144,7 +147,59 @@ insert into _deptos (pais, codigo, nombre) values
   ('SV', '11', 'Usulután'),
   ('SV', '12', 'San Miguel'),
   ('SV', '13', 'Morazán'),
-  ('SV', '14', 'La Unión')
+  ('SV', '14', 'La Unión'),
+  ('US', 'AL', 'Alabama'),
+  ('US', 'AK', 'Alaska'),
+  ('US', 'AZ', 'Arizona'),
+  ('US', 'AR', 'Arkansas'),
+  ('US', 'CA', 'California'),
+  ('US', 'NC', 'Carolina del Norte'),
+  ('US', 'SC', 'Carolina del Sur'),
+  ('US', 'CO', 'Colorado'),
+  ('US', 'CT', 'Connecticut'),
+  ('US', 'ND', 'Dakota del Norte'),
+  ('US', 'SD', 'Dakota del Sur'),
+  ('US', 'DE', 'Delaware'),
+  ('US', 'DC', 'Distrito de Columbia'),
+  ('US', 'FL', 'Florida'),
+  ('US', 'GA', 'Georgia'),
+  ('US', 'HI', 'Hawái'),
+  ('US', 'ID', 'Idaho'),
+  ('US', 'IL', 'Illinois'),
+  ('US', 'IN', 'Indiana'),
+  ('US', 'IA', 'Iowa'),
+  ('US', 'KS', 'Kansas'),
+  ('US', 'KY', 'Kentucky'),
+  ('US', 'LA', 'Luisiana'),
+  ('US', 'ME', 'Maine'),
+  ('US', 'MD', 'Maryland'),
+  ('US', 'MA', 'Massachusetts'),
+  ('US', 'MI', 'Míchigan'),
+  ('US', 'MN', 'Minnesota'),
+  ('US', 'MS', 'Misisipi'),
+  ('US', 'MO', 'Misuri'),
+  ('US', 'MT', 'Montana'),
+  ('US', 'NE', 'Nebraska'),
+  ('US', 'NV', 'Nevada'),
+  ('US', 'NH', 'Nuevo Hampshire'),
+  ('US', 'NJ', 'Nueva Jersey'),
+  ('US', 'NY', 'Nueva York'),
+  ('US', 'NM', 'Nuevo México'),
+  ('US', 'OH', 'Ohio'),
+  ('US', 'OK', 'Oklahoma'),
+  ('US', 'OR', 'Oregón'),
+  ('US', 'PA', 'Pensilvania'),
+  ('US', 'RI', 'Rhode Island'),
+  ('US', 'TN', 'Tennessee'),
+  ('US', 'TX', 'Texas'),
+  ('US', 'UT', 'Utah'),
+  ('US', 'VT', 'Vermont'),
+  ('US', 'VA', 'Virginia'),
+  ('US', 'WV', 'Virginia Occidental'),
+  ('US', 'WA', 'Washington'),
+  ('US', 'WI', 'Wisconsin'),
+  ('US', 'WY', 'Wyoming'),
+  ('US', 'PR', 'Puerto Rico')
 ;
 
 -- Los que ya estaban (Honduras) se reconocen por el nombre y reciben su código

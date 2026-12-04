@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useActionState, useState } from "react";
 import type { Resultado } from "@/app/acciones-tienda";
-import { PAISES, formatearCelular, normalizarCelular } from "@/lib/telefono";
+import { paisesParaElegir, formatearCelular, normalizarCelular } from "@/lib/telefono";
 import { optimizarCampo } from "@/lib/optimizarImagen";
 import type { FilaTienda } from "@/lib/tienda/types";
 
@@ -69,7 +69,7 @@ export default function FormularioTienda({ config, accion }: Props) {
         <span className="text-sm font-medium">Celular / WhatsApp para pedidos</span>
         <div className="flex gap-2">
           <select name="codigo_pais" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="campo w-40 shrink-0" aria-label="País">
-            {PAISES.map((p) => (
+            {paisesParaElegir(config.codigo_pais).map((p) => (
               <option key={p.codigo + p.nombre} value={p.codigo}>
                 {p.nombre} (+{p.codigo})
               </option>

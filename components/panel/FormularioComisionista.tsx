@@ -3,7 +3,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { guardarComisionista } from "@/app/admin/acciones-comisionistas";
-import { PAISES } from "@/lib/telefono";
+import { paisesParaElegir } from "@/lib/telefono";
 import { optimizarImagen } from "@/lib/optimizarImagen";
 import type { Comisionista } from "@/lib/panel/types";
 
@@ -77,7 +77,7 @@ export default function FormularioComisionista({ comisionista: c }: { comisionis
         <span className="etiqueta">Celular / WhatsApp *</span>
         <div className="flex gap-2">
           <select name="codigo_pais" defaultValue={c?.codigo_pais ?? "504"} className="campo w-40 shrink-0" aria-label="País">
-            {PAISES.map((p) => (
+            {paisesParaElegir(c?.codigo_pais).map((p) => (
               <option key={p.codigo} value={p.codigo}>{p.nombre} (+{p.codigo})</option>
             ))}
           </select>

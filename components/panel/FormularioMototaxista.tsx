@@ -4,7 +4,7 @@
 import { startTransition, useActionState, useState } from "react";
 import SelectorMunicipio from "./SelectorMunicipio";
 import { guardarMototaxista } from "@/app/admin/acciones-mototaxis";
-import { PAISES } from "@/lib/telefono";
+import { paisesParaElegir } from "@/lib/telefono";
 import { optimizarImagen } from "@/lib/optimizarImagen";
 import { fechaCorta, lempiras } from "@/lib/negocio";
 import type { Mototaxista, Ubicaciones } from "@/lib/panel/types";
@@ -109,7 +109,7 @@ export default function FormularioMototaxista({
         <span className="etiqueta">Celular / WhatsApp * (ahí le llegan los pedidos)</span>
         <div className="flex gap-2">
           <select name="codigo_pais" defaultValue={m?.codigo_pais ?? "504"} className="campo w-40 shrink-0" aria-label="País">
-            {PAISES.map((p) => (
+            {paisesParaElegir(m?.codigo_pais).map((p) => (
               <option key={p.codigo} value={p.codigo}>{p.nombre} (+{p.codigo})</option>
             ))}
           </select>
